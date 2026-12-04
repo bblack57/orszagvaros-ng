@@ -1,0 +1,22 @@
+# Függőségek
+node_modules/
+
+# Build kimenetek
+dist/
+build/
+.angular/
+
+# Környezeti változók (titkok!)
+.env
+.env.*
+!.env.example
+
+# Logok
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
