@@ -39,10 +39,18 @@
 - Eredményt csak a kör lezárása után kapnak a játékosok.
 - Kör lezárásakor a be nem küldött, kitöltött mezőket a szerver automatikusan beküldi.
 
+## Korán eldöntött, átfogó szabályok
+Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kelljen nagy átalakítás:
+- **Nyelvesítés:** a kliensen az első oldal előtt; beégetett szöveg nincs.
+- **Stílus:** Bootstrap + SCSS az első oldal előtt.
+- **Config/env:** a szerveren az alapok után rögtön.
+- **Hibaválaszok:** a szerver hibakódot küld (pl. `AUTH_INVALID_PASSWORD`), nem szöveget; a kliens fordítja le.
+- **Auth:** nem az elején (DB, modulok, DI, Guard-ok kellenek hozzá), de úgy tervezve, hogy ne kelljen átírni: globális Guard + `@Public()` jelölő a nyilvános végpontokra.
+
 ## Fejlesztési fázisok
 0. **Alapok:** repó, `client/` + `server/`, dokumentáció, `.nvmrc`, `@/` alias
 1. **NestJS alapok:** modul, controller, service, DI, config/env, MySQL + TypeORM migrációk, DTO-validáció
-2. **Angular alapok:** komponens, signals, routing, service, HttpClient, ng-bootstrap, ngx-translate
+2. **Angular alapok:** előbb Bootstrap + SCSS, utána ngx-translate (minden szöveg fordítási kulcsból), csak ezután az első saját oldal; komponens, signals, routing, service, HttpClient
 3. **Auth:** regisztráció, belépés, JWT cookie, Guard + interceptor, utána Passkey
 4. **Szobák (REST):** létrehozás, csatlakozás, kilépés, törlés (csak host), lobby
 5. **Valós idő:** WebSocket Gateway, élő szobaállapot, játékoslista

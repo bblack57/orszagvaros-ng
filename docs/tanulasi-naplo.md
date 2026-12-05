@@ -25,3 +25,20 @@
 14. `server/AGENTS.md` törölve (AI-eszközöknek szóló sablonfájl).
 
 **Tanulság:** `npx ...@latest` → mindig friss CLI globális telepítés nélkül; `--skip-git` → ne legyen repó a repóban; tsconfig-módosítás után indítsd újra a fejlesztői szervert.
+
+---
+
+## Lecke 01 – NestJS alapok: modul, controller, service (2026-12-05)
+
+**Előtte – tervmódosítás:** amit mindenképp beépítünk, azt korán rakjuk le (nyelvesítés és Bootstrap a kliensen az első oldal előtt, config/env a szerveren, hibakódos hibaválaszok). Az auth nem az elejére kerül, de globális Guard + `@Public()` jelölővel tervezzük, hogy ne kelljen átírni. Bekerült a `docs/terv.md`-be.
+
+**Amit csináltunk:**
+1. `npx nest g module categories` → `categories.module.ts` + automatikusan bekerült az `AppModule` `imports` listájába. A CLI relatív importot ír → mindig át kell írni `@/`-ra.
+2. `npx nest g service categories --no-spec` → `CATEGORIES` tömb (`as const`), `Category` típus a tömbből, `findAll()`. `@Injectable()` = a NestJS hozza létre és adja át (DI).
+3. `npx nest g controller categories --no-spec` → `@Controller('categories')`, `@Get()`, a service a konstruktorban érkezik (DI, nincs `new`).
+4. `GET /categories/:key` → `@Param('key')`; ismeretlen kulcsnál a service `NotFoundException({ code: 'CATEGORY_NOT_FOUND' })`-t dob → 404, szöveg helyett hibakód.
+5. Hiba 1: sima string visszatérési érték → a NestJS szövegként küldi, nem JSON-ként. Megoldás: objektum (`{ key }`).
+6. Hiba 2: TS-hiba, mert a metódus feje még `: Category` volt → `: { key: Category }`.
+7. Feladat (Béla önállóan): `letters` modul/service/controller, `GET /letters` + `GET /letters/:key` (`LETTER_NOT_FOUND`).
+
+**Tanulság:** Controller = fogadja a kérést, Service = logika/adat, Module = összefogja; minden modult be kell kötni az `AppModule`-ba. API-ból mindig JSON (objektum/tömb) jöjjön.
