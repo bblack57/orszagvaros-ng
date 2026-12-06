@@ -12,11 +12,11 @@
 
 ## Stack
 - **Frontend:** legújabb Angular (standalone komponensek, signals, RxJS, Router, Reactive Forms), ng-bootstrap, ngx-translate (hu/en).
-- **Backend:** NestJS (modulok, DI, DTO + class-validator, Guard-ok, WebSocket Gateway), TypeORM migrációkkal, MySQL.
+- **Backend:** NestJS (modulok, DI, DTO + class-validator, Guard-ok, WebSocket Gateway), TypeORM migrációkkal, PostgreSQL (helyben a közös `shared-postgresql` konténerben, saját adatbázissal és felhasználóval).
 - **Node.js:** 24 LTS (`.nvmrc`).
 - **Auth:** jelszó + JWT httpOnly cookie-ban, utána Passkey (WebAuthn).
 - **AI-ellenőrzés:** Gemini (Google Search grounding, fizetős szint, költségkorláttal); OpenAI cserélhető tartalék, env változóval választható (`AnswerValidator` interfész).
-- **Deploy:** Railway, 3 service (client, server, MySQL), Dockerfile-okkal.
+- **Deploy:** Railway, 3 service (client, server, PostgreSQL), Dockerfile-okkal.
   - `orszagvaros.feketebela.hu` → frontend
   - `api.orszagvaros.feketebela.hu` → backend (REST + WebSocket)
   - DNS: CNAME rekordok a Rackhoston; a domain végleges (Passkey miatt).
@@ -49,7 +49,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 
 ## Fejlesztési fázisok
 0. **Alapok:** repó, `client/` + `server/`, dokumentáció, `.nvmrc`, `@/` alias
-1. **NestJS alapok:** modul, controller, service, DI, config/env, MySQL + TypeORM migrációk, DTO-validáció
+1. **NestJS alapok:** modul, controller, service, DI, config/env, PostgreSQL + TypeORM migrációk, DTO-validáció
 2. **Angular alapok:** előbb Bootstrap + SCSS, utána ngx-translate (minden szöveg fordítási kulcsból), csak ezután az első saját oldal; komponens, signals, routing, service, HttpClient
 3. **Auth:** regisztráció, belépés, JWT cookie, Guard + interceptor, utána Passkey
 4. **Szobák (REST):** létrehozás, csatlakozás, kilépés, törlés (csak host), lobby

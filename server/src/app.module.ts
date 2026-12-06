@@ -1,13 +1,13 @@
 //  src/app.module.ts
-import { ConfigModule }         from '@nestjs/config';
-import { AppService }           from '@/app.service';
-import { Module }               from '@nestjs/common';
-import { AppController }        from '@/app.controller';
-import { CategoriesModule }     from '@/categories/categories.module';
-import { LettersModule }        from '@/letters/letters.module';
-import { envValidationSchema }  from '@/config/env.validation';
-
-
+import { TypeOrmModule }                from '@nestjs/typeorm';
+import { AppService }                   from '@/app.service';
+import { ConfigModule, ConfigService }  from '@nestjs/config';
+import { Module }                       from '@nestjs/common';
+import { AppController }                from '@/app.controller';
+import { UsersModule }                  from '@/users/users.module';
+import { envValidationSchema }          from '@/config/env.validation';
+import { LettersModule }                from '@/letters/letters.module';
+import { CategoriesModule }             from '@/categories/categories.module';
 
 @Module({
   imports: [
@@ -15,8 +15,22 @@ import { envValidationSchema }  from '@/config/env.validation';
       isGlobal: true,
       validationSchema: envValidationSchema,
     }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        host: config.get<string>('DB_HOST'),
+        port: config.get<number>('DB_PORT'),
+        username: config.get<string>('DB_USER'),
+        password: config.get<string>('DB_PASSWORD'),
+        database: config.get<string>('DB_NAME'),
+        autoLoadEntities: true,
+        synchronize: false,
+      }),
+    }),
     CategoriesModule,
     LettersModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -58,3 +58,26 @@
 6. Feladat: `NODE_ENV` a `.env`-be és `.env.example`-be; induláskor `Logger('Bootstrap')` naplózás port + környezet. Javítások: a port egy változóban (ne kétszer kérjük el); a `'Production'` alapértelmezés felesleges és félrevezető volt, mert a Joi-séma alapértéket ad.
 
 **Tanulság:** titok csak `.env`-be; minta `.env.example`-be. Induláskor validálunk → a kód többi részében nem kell „mi van, ha hiányzik” ág. Pontosvessző magyar billentyűzeten: Shift + , (JS-ben nem kötelező, ASI).
+
+---
+
+## Lecke 03 – PostgreSQL + TypeORM + migráció (2026-12-06)
+
+**Döntés:** MySQL helyett PostgreSQL (NestJS + TypeORM mellett ez a leggyakoribb; enum, jsonb, `unaccent`; a Railway mindkettőt támogatja). Helyben a meglévő `shared-postgresql` konténer (pgvector/pg16), de **saját felhasználóval és adatbázissal**, nem a `bblack57` főfelhasználóval. A `docs/terv.md` frissítve.
+
+**Amit csináltunk:**
+1. Jelszó: `openssl rand -hex 16`. `.env`: `DB_HOST=localhost`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`; `.env.example` jelszó nélkül.
+2. `psql`-ben: `CREATE ROLE orszagvaros WITH LOGIN;` → `\password orszagvaros` (nem marad a shell-előzményekben) → `CREATE DATABASE orszagvaros OWNER orszagvaros;`.
+3. Joi-séma bővítése: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` kötelező (`required()`), `DB_PORT` alap 5432. Próba: hiányzó `DB_PASSWORD` → nem indul.
+4. Hiba: a kimenetben `Node.js v20.19.0` → új terminálban kimaradt a `nvm use`. Ill. a `--watch` nem figyeli a `.env`-et → kézi újraindítás kell.
+5. `npm install @nestjs/typeorm typeorm pg`; `TypeOrmModule.forRootAsync` (`inject: [ConfigService]`, `useFactory`), `autoLoadEntities: true`, `synchronize: false`. Próba: hibás jelszó → `password authentication failed`, `Retrying (1)...` (9 újrapróbálás).
+6. VS Code újraindulás kérdés: TS-szolgáltatás újratöltése normális; ablak-összeomlás ellen `files.watcherExclude` (`node_modules`, `dist`, `.angular`).
+7. `npx nest g module users`; `src/users/user.entity.ts` (`uuid` id, `username` 32 egyedi, `email` 255 egyedi, `password_hash`, `created_at`/`updated_at` `timestamptz`); `TypeOrmModule.forFeature([User])`.
+8. `src/config/data-source.ts` (TypeORM CLI, `process.env`-ből) + scriptek: `typeorm` (`node --env-file-if-exists=.env -r ts-node/register -r tsconfig-paths/register ...`), `migration:generate`, `migration:run`, `migration:revert`.
+9. `npm run migration:generate -- src/migrations/CreateUsers` → `up` (CREATE TABLE) / `down` (DROP TABLE).
+10. `npm run migration:run` → a TypeORM telepítette az `uuid-ossp` kiterjesztést (`uuid_generate_v4()`), létrehozta a `migrations` nyilvántartó táblát, tranzakcióban futott.
+11. Feladat: `\d users` → `migration:revert` (DROP TABLE, a `migrations`-ből törlés) → tábla nincs → `migration:run` → újra van; `migration:show` → `[X]`.
+
+**Visszajelzés Bélától:** egyszerre túl sok feladat érkezett → mostantól üzenetenként **egy** parancs/lépés, és megvárom a választ.
+
+**Tanulság:** `synchronize: false` + migrációk = kézben tartott, gitben követett DB-változások; `revert` a vészfék.
