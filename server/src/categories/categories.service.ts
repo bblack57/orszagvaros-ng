@@ -1,3 +1,4 @@
+//  src/categories/categories.service.ts
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 export const CATEGORIES = ['country', 'city', 'boy', 'girl', 'animal', 'plant', 'object'] as const;

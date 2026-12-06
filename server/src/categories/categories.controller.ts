@@ -1,3 +1,4 @@
+//  src/categories/categories.controller.ts
 import { Controller, Get, Param } from '@nestjs/common';
 import { CategoriesService }      from '@/categories/categories.service';
 

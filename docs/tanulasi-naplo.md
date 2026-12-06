@@ -42,3 +42,19 @@
 7. Feladat (Béla önállóan): `letters` modul/service/controller, `GET /letters` + `GET /letters/:key` (`LETTER_NOT_FOUND`).
 
 **Tanulság:** Controller = fogadja a kérést, Service = logika/adat, Module = összefogja; minden modult be kell kötni az `AppModule`-ba. API-ból mindig JSON (objektum/tömb) jöjjön.
+
+---
+
+## Lecke 02 – Config és env (2026-12-06)
+
+**Cél:** a beállítások (port, később DB, AI-kulcs) `.env`-ből jöjjenek, induláskor ellenőrizve.
+
+**Amit csináltunk:**
+1. `npm install @nestjs/config`. Megjegyzés: az `npm audit` figyelmeztetései a fejlesztői eszközökben vannak → `audit fix --force` tilos, deploy előtt átnézzük. A `@parcel/watcher` install-script figyelmeztetése (npm 11 `allowScripts`) figyelmen kívül hagyható.
+2. `server/.env` (nincs a gitben) + `server/.env.example` (a gitben, titkok nélkül). Ellenőrzés `git status`-szal.
+3. `ConfigModule.forRoot({ isGlobal: true })` az `AppModule` `imports` elején; a `main.ts`-ben `app.get(ConfigService)` (a `main.ts` nem osztály → nincs konstruktoros DI). A `dev` script: `nest start --watch` (port már a `.env`-ből).
+4. Próba: `PORT=3101` a `.env`-ben → a szerver a 3101-en indult.
+5. `npm install joi`, `src/config/env.validation.ts`: `NODE_ENV` (development/production/test, alap: development), `PORT` (port, alap: 3000) → `validationSchema` a `forRoot`-ban. Próba: `PORT=abc` → a szerver el sem indul: `Config validation error: PORT: "PORT" must be a number` (fail fast).
+6. Feladat: `NODE_ENV` a `.env`-be és `.env.example`-be; induláskor `Logger('Bootstrap')` naplózás port + környezet. Javítások: a port egy változóban (ne kétszer kérjük el); a `'Production'` alapértelmezés felesleges és félrevezető volt, mert a Joi-séma alapértéket ad.
+
+**Tanulság:** titok csak `.env`-be; minta `.env.example`-be. Induláskor validálunk → a kód többi részében nem kell „mi van, ha hiányzik” ág. Pontosvessző magyar billentyűzeten: Shift + , (JS-ben nem kötelező, ASI).
