@@ -99,3 +99,25 @@
 8. Feladat: mind a 31 betű az `exclude`-ban → `{"code":"NO_LETTERS_LEFT"}`.
 
 **Tanulság:** a ValidationPipe a controller előtt szűr; ami a DTO-ban nincs, az nem jut be. A szabályok a meglévő `LETTERS` listából dolgoznak → egy helyen kell módosítani.
+
+---
+
+## Kérdés a Lecke 04 után – curl vs. Postman (2026-12-07)
+
+- `curl` = „client URL”, parancssori HTTP-kliens. Felépítés: `curl [kapcsolók] cím`. Kapcsolók: `-X` metódus, `-H` fejléc, `-d` törzs, `-i` válaszfejlécek + státuszkód, `-v` minden részlet. `\` a sor végén = folytatás a következő sorban.
+- Miért `curl`? Egy szövegsor, ami chatbe/jegyzetbe/hibajegybe másolható; mindenhol elérhető (szerver, Docker, Railway); dokumentációk és kollégák is ezt használják. A Postman importálni és exportálni is tud `curl` parancsot.
+
+---
+
+## Lecke 05 – Egységes hibaválaszok (2026-12-07)
+
+**Cél:** minden hiba ugyanolyan formában és hibakóddal jöjjön: `{ statusCode, code, ...extra }`.
+
+**Amit csináltunk:**
+1. `ValidationPipe` + `exceptionFactory` → `BadRequestException({ code: 'VALIDATION_FAILED', fields: errors.map((e) => e.property) })`. Próba: `{"exclude":["Q"]}` → `{"code":"VALIDATION_FAILED","fields":["exclude"]}`. Formázási javítás: az `exceptionFactory` a `transform: true,` sorába került → új sor.
+2. `src/common/filters/all-exceptions.filter.ts`: `@Catch()` (minden hiba), `HttpException` → `statusCode` + saját `code` vagy a státuszból képzett általános kód (`STATUS_CODES`); egyéb hiba → naplózás + `{ statusCode: 500, code: 'INTERNAL_ERROR' }` (belső részlet nem megy ki).
+3. `main.ts`: `app.useGlobalFilters(new AllExceptionsFilter())`.
+4. Próbák: `/xyz` → `{"statusCode":404,"code":"NOT_FOUND"}`; `/categories/xyz` → `{"statusCode":404,"code":"CATEGORY_NOT_FOUND"}`.
+5. Feladat: ideiglenes `GET /boom` (`throw new Error('Teszt hiba')`) → kliens: `{"statusCode":500,"code":"INTERNAL_ERROR"}`, napló: `ERROR [AllExceptionsFilter] Error: Teszt hiba`. Hiba közben: `this.appService.getBoom()` nem létező metódus → a hibát közvetlenül a controllerben kell dobni. Utána a végpont törölve.
+
+**Tanulság:** a kliens egyféle választ kap, és csak kódot fordít; a részletek csak a szerver naplójába kerülnek.

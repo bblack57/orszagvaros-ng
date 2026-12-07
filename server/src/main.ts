@@ -1,8 +1,9 @@
 //  src/main.ts
-import { NestFactory }            from '@nestjs/core';
-import { AppModule }              from '@/app.module';
-import { ConfigService }          from '@nestjs/config';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { NestFactory }                                  from '@nestjs/core';
+import { AppModule }                                    from '@/app.module';
+import { ConfigService }                                from '@nestjs/config';
+import { BadRequestException, Logger, ValidationPipe }  from '@nestjs/common';
+import { AllExceptionsFilter }                          from '@/common/filters/all-exceptions.filter';
 
 async function bootstrap() {
   const logger  = new Logger('Bootstrap');
@@ -11,9 +12,15 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
-      transform: true,
+      transform: true,      
+      exceptionFactory: (errors) =>
+        new BadRequestException({
+          code: 'VALIDATION_FAILED',
+          fields: errors.map((e) => e.property),
+        }),
     }),
   );
+  app.useGlobalFilters(new AllExceptionsFilter());
   const config  = app.get(ConfigService);
   const port    = config.get<number>('PORT', 3000);
   const nodeEnv = config.get<string>('NODE_ENV');
