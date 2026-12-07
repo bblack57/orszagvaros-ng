@@ -81,3 +81,21 @@
 **Visszajelzés Bélától:** egyszerre túl sok feladat érkezett → mostantól üzenetenként **egy** parancs/lépés, és megvárom a választ.
 
 **Tanulság:** `synchronize: false` + migrációk = kézben tartott, gitben követett DB-változások; `revert` a vészfék.
+
+---
+
+## Lecke 04 – DTO és bemeneti validáció (2026-12-07)
+
+**Cél:** `POST /letters/draw` – a kliens elküldi a már kihúzott betűket (`exclude` = kizár, kihagy), a szerver egy még nem húzottat sorsol.
+
+**Amit csináltunk:**
+1. Kérdés: mi a DTO? → osztály, ami leírja, milyen adat jön a kliensről és milyen szabályokkal (entity = DB, DTO = kliens).
+2. `npm install class-validator class-transformer`.
+3. `main.ts`: `app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))`.
+4. `src/letters/dto/draw-letter.dto.ts`: `@IsOptional()`, `@IsArray()`, `@ArrayUnique()`, `@IsIn(LETTERS, { each: true })`.
+5. `LettersService.draw(exclude = [])`: `filter` a maradékra; ha üres → `ConflictException({ code: 'NO_LETTERS_LEFT' })` (409); sorsolás `randomInt`-tel (`node:crypto`), mert a `Math.random()` kiszámítható.
+6. Controller: `@Post('draw')`, `@HttpCode(200)` (nem jön létre semmi → nem 201), `@Body() dto: DrawLetterDto`.
+7. Próbák `curl`-lel: helyes kérés → `{"key":"L"}` (a `%` a zsh sorvég-jelzése); `Q` betű → 400 (angol szöveges üzenet → később globális hibakezelővel hibakódra alakítjuk); `isAdmin` mező → 400 `property isAdmin should not exist`.
+8. Feladat: mind a 31 betű az `exclude`-ban → `{"code":"NO_LETTERS_LEFT"}`.
+
+**Tanulság:** a ValidationPipe a controller előtt szűr; ami a DTO-ban nincs, az nem jut be. A szabályok a meglévő `LETTERS` listából dolgoznak → egy helyen kell módosítani.
