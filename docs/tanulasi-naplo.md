@@ -121,3 +121,21 @@
 5. Feladat: ideiglenes `GET /boom` (`throw new Error('Teszt hiba')`) → kliens: `{"statusCode":500,"code":"INTERNAL_ERROR"}`, napló: `ERROR [AllExceptionsFilter] Error: Teszt hiba`. Hiba közben: `this.appService.getBoom()` nem létező metódus → a hibát közvetlenül a controllerben kell dobni. Utána a végpont törölve.
 
 **Tanulság:** a kliens egyféle választ kap, és csak kódot fordít; a részletek csak a szerver naplójába kerülnek.
+
+---
+
+## Lecke 06 – Bootstrap + SCSS az Angularban (2026-12-10)
+
+**Cél:** egységes stílusalap az első saját oldal előtt. ng-bootstrap = a react-bootstrap megfelelője (Bootstrap-komponensek Angular-komponensként, jQuery/Bootstrap JS nélkül). A ng-bootstrap 21.0.0 az Angular 22-höz készült.
+
+**Amit csináltunk:**
+1. `npx ng add @ng-bootstrap/ng-bootstrap` → `ERESOLVE` hiba: az npm `@angular/forms@22.3.3`-at hozott volna, ami `@angular/core@22.3.3`-at vár, nálunk 22.3.2 volt. `--force` / `--legacy-peer-deps` tilos (csak elnyomja). Megoldás: `npx ng update @angular/core @angular/cli` → minden Angular-csomag egyező verzióra (core 22.3.3, cli/build 22.3.1). Közben a VS Code újraindult (a `node_modules` teljes újratelepítése → `files.watcherExclude`).
+2. Újra `ng add` → a csomagok feltelepültek, de `Cannot statically analyze bootstrapApplication call in src/main.ts` → a `@/` aliasos importokat nem tudta követni, a beállítás félbemaradt → kézzel pótoltuk.
+3. `@angular/localize`: `tsconfig.app.json` → `"types": ["@angular/localize"]`; `angular.json` build options → `"polyfills": ["@angular/localize/init"]`. Hiba: a `types` először a `package.json`-ba került (ott más a jelentése, egy szöveget vár → VS Code figyelmeztetés). Tisztázás: `package.json` `type` (modulrendszer) ≠ `package.json` `types` (csomag típusfájlja) ≠ `tsconfig` `compilerOptions.types` (globális típusok).
+4. `styles.scss`: `@use 'bootstrap/scss/bootstrap';` (`@use`, nem az elavult `@import`; SCSS-forrás a testreszabhatóság miatt).
+5. Az üdvözlőoldal stílusa az `app.html` saját `<style>` blokkjából jött. `styles.scss` = globális, `app.scss` = csak a komponensé (elszigetelve). Az `app.html`-t ideiglenes Bootstrap-próbaoldalra cseréltük. Béla törölte a felesleges `app.scss`-t és a `styleUrl`-t.
+6. Testreszabás: `@use 'bootstrap/scss/bootstrap' with ($primary: #2e7d32);` → zöld gomb.
+7. `NG8113: All imports are unused` → a `<router-outlet />` kikerült a sablonból, a `RouterOutlet` import felesleges lett → kivettük (a routing leckében visszakerül).
+8. Feladat: `NgbTooltip` a gombon (`imports: [NgbTooltip]` az `app.ts`-ben, `ngbTooltip="..."` a HTML-ben) → működik.
+
+**Tanulság:** az Angular-csomagok mindig egyező verzión legyenek (`ng update`); amit egy komponens sablonja használ, azt a komponens `imports` tömbjébe kell tenni.
