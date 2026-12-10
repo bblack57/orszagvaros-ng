@@ -2,11 +2,6 @@
   "app": {
     "title": "Ország-város"
   },
-  "demo": {
-    "bootstrapWorks": "A Bootstrap működik.",
-    "button": "Gomb",
-    "tooltip": "Ez egy súgó"
-  },
   "errors": {
     "NOT_FOUND": "A keresett tartalom nem található.",
     "VALIDATION_FAILED": "Hibás adatok.",
@@ -22,5 +17,6 @@
   "notFound": {
     "title": "A keresett oldal nem található.",
     "subtitle": "Visszatérés a főoldalra."
-  }
+  },
+  "footer": { "copyright": "© {{year}} Ország-város" }
 }

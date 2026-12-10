@@ -172,3 +172,18 @@
 5. Tisztázás: a `RouterLink`-et csak oda kell importálni, ahol a sablon használja (Home-ba nem, NotFound-ba igen) = standalone komponens.
 
 **Tanulság:** az útvonalakat felülről lefelé keresi az Angular, a `**` mindig az utolsó; link = `routerLink` (nincs teljes újratöltés), nem `href`.
+
+---
+
+## Lecke 09 – Keret: fejléc és lábléc (2026-12-10)
+
+**Cél:** Header (navbar) + `<router-outlet />` + Footer, a lábléc mindig alul – saját CSS nélkül, Bootstrap-osztályokkal.
+
+**Amit csináltunk:**
+1. Kérdés: miért CLI-vel generálunk? → egységes elnevezés (fájl/osztály/selector), a projekt beállításait követi (`app-` előtag), NestJS-ben be is jegyzi a modulba; munkahelyen ez a megszokott.
+2. `angular.json` → `schematics`: komponens `"style": "none"`, `"skipTests": true`; service `"skipTests": true`. Kérdés: miért `none` az `scss` helyett? → ez csak azt dönti el, létrejön-e üres komponens-stílusfájl; a globális `styles.scss` SCSS marad, szükség esetén `--style=scss`.
+3. `npx ng g component components/header` → navbar: `navbar bg-primary` + `data-bs-theme="dark"`, `navbar-brand` `routerLink="/"`-lel; `imports: [RouterLink, TranslatePipe]`. Az `App`-ban `<app-header />` (először használt selector), `imports: [RouterOutlet, Header]`.
+4. Feladat: Footer. Évszám: `protected readonly year = new Date().getFullYear();` + fordítás paraméterrel: `"© {{year}} Ország-város"` → `{{ 'footer.copyright' | translate: { year } }}`. Mindig alul: külső `div.d-flex.flex-column.min-vh-100`, `main.flex-grow-1`.
+5. Hibák: a fejléc és a lábléc a kereten kívül volt; dupla `<router-outlet />`; az évszám kétszer (külön kiírva + paraméter nélküli fordítás); relatív import; a pipe paraméteréből hiányzott a kettőspont (`translate: { year }`); `<p>` alsó margója (`mb-0`); a `demo` rész még mindig a `hu.json`-ban.
+
+**Tanulság:** pipe-paraméter = `érték | pipe: param`; a flexbox-keretbe minden sorelemnek bele kell kerülnie.
