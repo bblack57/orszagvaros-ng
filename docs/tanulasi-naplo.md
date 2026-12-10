@@ -157,3 +157,18 @@
 5. Feladat: az értesítés, a gomb és a tooltip kulcsra. Tooltip: `[ngbTooltip]="'demo.tooltip' | translate"` (szögletes zárójel = kifejezés). Javítás: az értesítés először beégetve maradt; a `signal` import felesleges volt.
 
 **Tanulság:** `{{ }}` = kiírás, `[attr]="..."` = kifejezés attribútumnak, `| translate` = kulcsból szöveg; a pipe-ot importálni kell a komponensbe.
+
+---
+
+## Lecke 08 – Routing és az első saját oldal (2026-12-10)
+
+**Cél:** a próbaoldal helyett keret (`App`) + `<router-outlet />`, első oldalak: Home (`/`) és NotFound (`**`).
+
+**Amit csináltunk:**
+1. `npx ng g component pages/home --skip-tests --style=none` → `home.ts`, `home.html` (üres scss nélkül). Oldalak a `pages/`, újrahasznosítható elemek később a `components/` mappába.
+2. `home.html`: `home.title`, `home.subtitle` a `hu.json`-ból; `home.ts`: `imports: [TranslatePipe]`.
+3. `app.routes.ts`: `{ path: '', component: Home }`; `app.html`: `<main class="container py-4"><router-outlet /></main>`; `app.ts`: `imports: [RouterOutlet]`. A `demo` kulcsok törlése a `hu.json`-ból.
+4. Feladat: NotFound oldal. Hibák: `path: '*'` → `'**'` kell (egy csillag szó szerinti útvonal); hiányzó `RouterLink` import a `notfound.ts`-ben (enélkül a `routerLink` hatástalan); relatív import az `app.routes.ts`-ben; a `demo` rész bennmaradt. Elnevezési szokás: `not-found` / `NotFound` (kötőjel) – maradhat a mostani.
+5. Tisztázás: a `RouterLink`-et csak oda kell importálni, ahol a sablon használja (Home-ba nem, NotFound-ba igen) = standalone komponens.
+
+**Tanulság:** az útvonalakat felülről lefelé keresi az Angular, a `**` mindig az utolsó; link = `routerLink` (nincs teljes újratöltés), nem `href`.

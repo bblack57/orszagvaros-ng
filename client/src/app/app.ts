@@ -1,10 +1,9 @@
 import { Component }      from '@angular/core';
-import { TranslatePipe }  from '@ngx-translate/core';
-import { NgbTooltip }     from '@ng-bootstrap/ng-bootstrap';
+import { RouterOutlet }     from '@angular/router';
 
 @Component({
-  imports: [NgbTooltip, TranslatePipe],
   selector: 'app-root',
+  imports: [RouterOutlet],
   templateUrl: './app.html',
 })
 export class App {

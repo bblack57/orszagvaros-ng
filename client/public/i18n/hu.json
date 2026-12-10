@@ -14,5 +14,13 @@
     "CATEGORY_NOT_FOUND": "Nincs ilyen kategória.",
     "LETTER_NOT_FOUND": "Nincs ilyen betű.",
     "NO_LETTERS_LEFT": "Elfogyottak a betűk."
+  },
+  "home": {
+    "title": "Üdv az Ország-város játékban!",
+    "subtitle": "Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz a barátaiddal."
+  },
+  "notFound": {
+    "title": "A keresett oldal nem található.",
+    "subtitle": "Visszatérés a főoldalra."
   }
 }
