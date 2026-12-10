@@ -139,3 +139,21 @@
 8. Feladat: `NgbTooltip` a gombon (`imports: [NgbTooltip]` az `app.ts`-ben, `ngbTooltip="..."` a HTML-ben) → működik.
 
 **Tanulság:** az Angular-csomagok mindig egyező verzión legyenek (`ng update`); amit egy komponens sablonja használ, azt a komponens `imports` tömbjébe kell tenni.
+
+---
+
+## Lecke 07 – Nyelvesítés: ngx-translate (2026-12-10)
+
+**Döntések:**
+- Béla kérése: ahogy szövegek jönnek, azonnal kulcsból, `hu.json`-ból – ne kelljen később átírni.
+- A nyelvi fájlok a `client/public/i18n/`-be kerülnek (http-loader, futásidőben töltődik), nem a kódba importálva, mint a React-appban. Ok: Angular-projektekben ez a bevett (régebben `assets/i18n/`).
+- Az `en.json` üres marad; a nyelvválasztó és az angol fordítás a végén. A `docs/terv.md` frissítve.
+
+**Amit csináltunk:**
+1. `npm install @ngx-translate/core @ngx-translate/http-loader` (18.1.0, Angular 22-kompatibilis). Install-script figyelmeztetések (esbuild, lmdb, …) → nem gond, deploy előtt átnézzük.
+2. `public/i18n/hu.json` (`app.*`, `demo.*`, `errors.*` – a szerver hibakódjai pontosan, nagybetűvel), `public/i18n/en.json` = `{}`. Ellenőrzés: `http://localhost:4200/i18n/hu.json`.
+3. `app.config.ts`: `provideHttpClient()`, `provideTranslateService({ loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }), lang: 'hu', fallbackLang: 'hu' })`; a `./app.routes` import `@/`-ra.
+4. `app.ts`: `imports: [NgbTooltip, TranslatePipe]`, a felesleges `title`/`signal` törölve. `app.html`: `{{ 'app.title' | translate }}`. Próba: a `hu.json` átírása → az oldalon megváltozott.
+5. Feladat: az értesítés, a gomb és a tooltip kulcsra. Tooltip: `[ngbTooltip]="'demo.tooltip' | translate"` (szögletes zárójel = kifejezés). Javítás: az értesítés először beégetve maradt; a `signal` import felesleges volt.
+
+**Tanulság:** `{{ }}` = kiírás, `[attr]="..."` = kifejezés attribútumnak, `| translate` = kulcsból szöveg; a pipe-ot importálni kell a komponensbe.

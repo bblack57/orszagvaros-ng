@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "Ország-város"
+  },
+  "demo": {
+    "bootstrapWorks": "A Bootstrap működik.",
+    "button": "Gomb",
+    "tooltip": "Ez egy súgó"
+  },
+  "errors": {
+    "NOT_FOUND": "A keresett tartalom nem található.",
+    "VALIDATION_FAILED": "Hibás adatok.",
+    "INTERNAL_ERROR": "Váratlan hiba történt. Próbáld újra később.",
+    "CATEGORY_NOT_FOUND": "Nincs ilyen kategória.",
+    "LETTER_NOT_FOUND": "Nincs ilyen betű.",
+    "NO_LETTERS_LEFT": "Elfogyottak a betűk."
+  }
+}

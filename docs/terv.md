@@ -41,7 +41,7 @@
 
 ## Korán eldöntött, átfogó szabályok
 Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kelljen nagy átalakítás:
-- **Nyelvesítés:** a kliensen az első oldal előtt; beégetett szöveg nincs.
+- **Nyelvesítés:** a kliensen az első oldal előtt; beégetett szöveg nincs. Szövegek: `client/public/i18n/hu.json`. Az `en.json` üres marad (fallback: hu); a nyelvválasztó és az angol fordítás a végén, amikor az app majdnem kész.
 - **Stílus:** Bootstrap + SCSS az első oldal előtt.
 - **Config/env:** a szerveren az alapok után rögtön.
 - **Hibaválaszok:** a szerver hibakódot küld (pl. `AUTH_INVALID_PASSWORD`), nem szöveget; a kliens fordítja le.

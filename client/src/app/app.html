@@ -1,5 +1,5 @@
 <div class="container py-4">
-  <h1 class="mb-3">Ország-város</h1>
-  <div class="alert alert-success">A Bootstrap működik.</div>
-  <button type="button" class="btn btn-primary btn-sm" ngbTooltip="Ez egy tooltip üzenet.">Gomb</button>
+  <h1 class="mb-3">{{ 'app.title' | translate }}</h1>
+  <div class="alert alert-success">{{ 'demo.bootstrapWorks' | translate }}</div>
+  <button type="button" class="btn btn-primary btn-sm" [ngbTooltip]="'demo.tooltip' | translate">{{ 'demo.button' | translate }}</button>
 </div>
