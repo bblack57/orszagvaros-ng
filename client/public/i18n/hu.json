@@ -12,7 +12,18 @@
   },
   "home": {
     "title": "Üdv az Ország-város játékban!",
-    "subtitle": "Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz a barátaiddal."
+    "subtitle": "Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz a barátaiddal.",
+    "categoriesTitle": "Kategóriák",
+    "drawLetter": "Húzz egy betűt"
+  },
+  "categories": {
+    "country": "Ország",
+    "city": "Város",
+    "boy": "Fiú",
+    "girl": "Lány",
+    "animal": "Állat",
+    "plant": "Növény",
+    "object": "Tárgy"
   },
   "notFound": {
     "title": "A keresett oldal nem található.",

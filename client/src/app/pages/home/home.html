@@ -1,3 +1,15 @@
-
 <h1 class="mb-2">{{ 'home.title' | translate }}</h1>
 <p class="lead text-body-secondary">{{ 'home.subtitle' | translate }}</p>
+<h2 class="h5 mt-4">{{ 'home.categoriesTitle' | translate }}</h2>
+<ul class="list-inline">
+  @for (key of categories(); track key) {
+    <li class="list-inline-item">{{ 'categories.' + key | translate }}</li>
+  }
+</ul>
+<button type="button" class="btn btn-info btn-sm" (click)="draw()">
+  {{ 'home.drawLetter' | translate }}
+</button>
+
+@if (letter()) {
+  <div class="display-1">{{ letter() }}</div>
+}

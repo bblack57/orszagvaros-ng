@@ -8,6 +8,7 @@ import { AllExceptionsFilter }                          from '@/common/filters/a
 async function bootstrap() {
   const logger  = new Logger('Bootstrap');
   const app     = await NestFactory.create(AppModule);
+  app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

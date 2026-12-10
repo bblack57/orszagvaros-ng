@@ -187,3 +187,19 @@
 5. Hibák: a fejléc és a lábléc a kereten kívül volt; dupla `<router-outlet />`; az évszám kétszer (külön kiírva + paraméter nélküli fordítás); relatív import; a pipe paraméteréből hiányzott a kettőspont (`translate: { year }`); `<p>` alsó margója (`mb-0`); a `demo` rész még mindig a `hu.json`-ban.
 
 **Tanulság:** pipe-paraméter = `érték | pipe: param`; a flexbox-keretbe minden sorelemnek bele kell kerülnie.
+
+---
+
+## Lecke 10 – Az első API-hívás: Angular → NestJS (2026-12-10)
+
+**Cél:** a kliens a szervertől kérjen adatot: kategórialista és betűsorsolás a Home oldalon.
+
+**Amit csináltunk:**
+1. Szerver: `app.setGlobalPrefix('api')` → minden végpont `/api` alatt. Kérdés: miért számít a helye? → a `create` után (addig nincs `app`) és a `listen` előtt (a `listen` regisztrálja az útvonalakat); a többi globális beállításhoz képest mindegy.
+2. Kliens: `proxy.conf.json` (`/api` → `http://localhost:3100`) + `angular.json` `serve.options.proxyConfig`. Fejlesztés közben így nincs CORS-probléma (a böngésző szemében minden a 4200-ról jön). Próba: `http://localhost:4200/api/categories`.
+3. `npx ng g service services/category-api` → `CategoryApi` (`providedIn: 'root'`, `inject(HttpClient)`, `getAll()` → `http.get<string[]>('/api/categories')` = Observable, csak feliratkozásra indul).
+4. Home: `toSignal(this.categoryApi.getAll(), { initialValue: [] })`; sablon: `@for (key of categories(); track key)` + `'categories.' + key | translate`; `hu.json`: `categories.*`, `home.categoriesTitle`.
+5. Hiba: nem jelent meg a lista → böngésző-gyorsítótár; megoldás: Cmd+Shift+R. Közben a `home.html`-ből kimaradt a cím és a bevezető (a teljes fájl lecserélődött) → visszatéve.
+6. Feladat: `LetterApi.draw(exclude = [])` → `http.post<{ key: string }>('/api/letters/draw', { exclude })`; Home: `letter = signal<string | null>(null)`, `draw()` → `.subscribe((res) => this.letter.set(res.key))`; sablon: `(click)="draw()"`, `@if (letter()) { ... }`, `display-1`. Megjegyzések: a fájl fejléc-kommentje még `category-api.ts`; a gombról hiányzik a `type="button"`.
+
+**Tanulság:** `toSignal` = azonnali betöltés (React: useState + useEffect); `subscribe` = eseményre induló kérés; `(esemény)`, `[tulajdonság]`, `{{ kiírás }}`, `@if`, `@for`.
