@@ -264,3 +264,17 @@
 6. `RequestOtpDto` (`@Transform` trim + kisbetű, `@IsEmail()`, `@MaxLength(255)`); `npx nest g controller auth --no-spec`; `@Post('otp/request')` + `@HttpCode(204)` – a kód sosem megy vissza a válaszban.
 7. Próba: `curl` → `204 No Content`; napló: `OTP → teszt@pelda.hu: 685543` (kisbetűsítve).
 8. Feladat: `SELECT ... FROM otp_codes` → `code_hash` hosszú hash (nem a kód), `expires_at` +10 perc (UTC, `+00`), `attempts` 0.
+
+---
+
+## Lecke 14 – OTP-belépés (3. rész): a kód ellenőrzése (2026-12-11)
+
+**Amit csináltunk:**
+1. `npx nest g service users --no-spec` → `UsersService.findOrCreateByEmail(email)` (`findOneBy`, különben `save({ email })`); `UsersModule`: `exports: [UsersService]`.
+2. `OtpService.verify(email, code)`: legutóbbi kód → felhasznált? `OTP_INVALID`; lejárt? `OTP_EXPIRED`; ≥ 5 próba? `OTP_TOO_MANY_ATTEMPTS`; hibás? `increment(attempts)` + `OTP_INVALID`; jó → `update(consumedAt)`. Összehasonlítás `timingSafeEqual`-lal (a `===` időzítésből szivárogtathat). Mind `UnauthorizedException` (401).
+3. `VerifyOtpDto` (`email` mint eddig, `code`: `@Matches(/^\d{6}$/)`); `AuthModule` `imports`: `UsersModule`; `@Post('otp/verify')` + `@HttpCode(200)` → `{ id, email, username }` (csak a szükséges mezők mennek ki). JWT/belépve maradás még nincs.
+4. Próba: kód kérése → `915187` → verify → `200` `{"id":"...","email":"teszt@pelda.hu","username":null}`.
+5. Feladat: ugyanaz a kód újra → várt `OTP_INVALID`, de `OTP_EXPIRED` jött. Ok: a `consumedAt: IsNull()` szűrés kihagyta a felhasznált kódot, és egy régebbi, lejárt kódot talált – rejtett hiba: egy régebbi, még érvényes kóddal be lehetett volna lépni új kód kérése után. Javítás: mindig a **legutóbbi** kódot vesszük (`where: { email }`), és utána nézzük a `consumedAt`-et. → `OTP_INVALID`. A felesleges `IsNull` import törölve.
+6. Feladat: `hu.json` `errors`: `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`.
+
+**Tanulság:** a tesztnél a „váratlan” eredmény is információ – itt egy biztonsági hibát mutatott meg.

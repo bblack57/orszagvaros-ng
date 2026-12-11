@@ -8,7 +8,10 @@
     "INTERNAL_ERROR": "Váratlan hiba történt. Próbáld újra később.",
     "CATEGORY_NOT_FOUND": "Nincs ilyen kategória.",
     "LETTER_NOT_FOUND": "Nincs ilyen betű.",
-    "NO_LETTERS_LEFT": "Elfogyottak a betűk."
+    "NO_LETTERS_LEFT": "Elfogyottak a betűk.",
+    "OTP_INVALID": "Hibás kód.", 
+    "OTP_EXPIRED": "A kód lejárt. Kérj új kódot.", 
+    "OTP_TOO_MANY_ATTEMPTS": "Túl sok hibás próbálkozás. Kérj új kódot."
   },
   "home": {
     "title": "Üdv az Ország-város játékban!",
