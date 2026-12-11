@@ -13,8 +13,34 @@
   "home": {
     "title": "Üdv az Ország-város játékban!",
     "subtitle": "Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz a barátaiddal.",
+    "cards": {
+      "play": {
+        "title": "Játék",
+        "text": "Hozz létre egy játékszobát, és hívd meg a barátaidat egy linkkel, vagy csatlakozz egy meglévő szobához a kódjával.",
+        "create": "Szoba létrehozása",
+        "join": "Csatlakozás"
+      },
+      "rules": {
+        "title": "Szabályok",
+        "text": "Hogyan zajlik egy kör, mi számít jó válasznak, és hogyan jön ki a pontszám.",
+        "open": "Megnyitás"
+      }
+    }
+  },
+  "rules": {
+    "title": "Játékszabályok",
+    "intro": "Minden körben kisorsolunk egy betűt. Minden kategóriába egy ezzel a betűvel kezdődő szót kell írni.",
     "categoriesTitle": "Kategóriák",
-    "drawLetter": "Húzz egy betűt"
+    "categoriesText": "Ország, város, fiú, lány, állat, növény, tárgy.",
+    "lettersTitle": "Betűk",
+    "lettersText": "A játékosok sorban pörgetik a betűt. A többjegyű betűk (Cs, Gy, Ly, Ny, Sz, Ty, Zs) önálló betűnek számítanak, és egy betű egy játékban csak egyszer jöhet ki.",
+    "roundTitle": "A kör vége",
+    "roundText": "A szoba létrehozója választja ki: a kör tarthat addig, amíg mindenki be nem küldte a válaszait, amíg valaki le nem állítja (ehhez minden mezőt ki kell töltenie), vagy egy megadott ideig.",
+    "scoringTitle": "Pontozás",
+    "scoringText": "Egyedi jó válasz: 1 pont. Olyan jó válasz, amit más is beírt: 0,5 pont. Rossz vagy üres válasz: 0 pont.",
+    "checkTitle": "Ellenőrzés",
+    "checkText": "A válaszokat a szerver és egy mesterséges intelligencia ellenőrzi. Vitás esetben a szoba létrehozója dönt.",
+    "back": "Vissza a főoldalra"
   },
   "categories": {
     "country": "Ország",

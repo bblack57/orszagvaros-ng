@@ -1,4 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 @use 'bootstrap/scss/bootstrap' with (
-  $primary: #2e7d32,
+  $info: #2896e6,     // rgb(40, 150, 230)
+  $success: #0ff5d7,  // rgb(15, 245, 215)
+  $danger: #ff2c66,   // rgb(255, 44, 102)
+  $warning: #f3d51d,  // rgb(243, 213, 29)
 );

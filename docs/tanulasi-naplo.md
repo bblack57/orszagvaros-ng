@@ -203,3 +203,22 @@
 6. Feladat: `LetterApi.draw(exclude = [])` → `http.post<{ key: string }>('/api/letters/draw', { exclude })`; Home: `letter = signal<string | null>(null)`, `draw()` → `.subscribe((res) => this.letter.set(res.key))`; sablon: `(click)="draw()"`, `@if (letter()) { ... }`, `display-1`. Megjegyzések: a fájl fejléc-kommentje még `category-api.ts`; a gombról hiányzik a `type="button"`.
 
 **Tanulság:** `toSignal` = azonnali betöltés (React: useState + useEffect); `subscribe` = eseményre induló kérés; `(esemény)`, `[tulajdonság]`, `{{ kiírás }}`, `@if`, `@for`.
+
+---
+
+## Kérdések a Lecke 10 után (2026-12-10)
+
+- **Miért kell a `type="button"`?** A `<button>` alapértelmezett típusa `submit`; `<form>`-ban kattintásra elküldené az űrlapot. A react-bootstrap `<Button>` ezt magától kiírja, sima HTML-ben nekünk kell.
+- **Nincs kész `Button`, `Container`, `Card` a ng-bootstrapben?** Nincs, szándékosan: csak a JS-működést igénylő elemek komponensek (modal, dropdown, tooltip, collapse, datepicker, typeahead, accordion, toast, pagination). A többi sima HTML + Bootstrap-osztály, mert az Angular-sablon maga is HTML. Ismétlődő elemekre saját komponenst írunk.
+- **Új Home-koncepció (Béla):** a régi app mintájára kártyák: egyelőre „Játék” (szoba létrehozása / csatlakozás – auth után) és „Szabályok”. Meghívás szobakóddal / linkkel (pl. `/join/AB12CD`), egy felhasználó több szobában is lehet. Jogosultság: globális `user` / `admin` + szobaszintű `host` / játékos.
+
+---
+
+## Lecke 11 – Új Home oldal kártyákkal + Szabályok oldal (2026-12-11)
+
+**Amit csináltunk:**
+1. Home: a kategóriák és a betűsorsolás lekerültek (a `CategoryApi` és a `LetterApi` megmarad a játékhoz). Két kártya: `row row-cols-1 row-cols-md-2 g-4`, `card h-100`, `card-body d-flex flex-column`, `card-text flex-grow-1` → egyforma magas kártyák, gombok alul. A Játék gombjai `disabled`; a Szabályok `<a class="btn ..." routerLink="/rules">` (navigál → `<a>`, nem `<button>`). `hu.json`: `home.cards.play.*`, `home.cards.rules.*`.
+2. Feladat (Béla): `pages/rules` komponens, `{ path: 'rules', component: Rules }` a `**` előtt, `imports: [TranslatePipe, RouterLink]`, a szabályok kártyákban. Javítások: a fő cím `h1` legyen (`h2` volt); a `card-subtle`, `theme-accent`, `theme-danger` osztályoknak nincs hatásuk → a Bootstrap **6 (alfa)** dokumentációjából származtak, nálunk **5.3.9** van. 5.3-ban: `border-{szín}`, `bg-{szín}-subtle border-{szín}-subtle`, `text-bg-{szín}`. Döntés: Bootstrap 6-ot nem használunk, amíg alfa.
+3. Színek (Béla): Primary = Bootstrap alapkék (`#0d6efd`), Info `#2896e6`, Success `#0ff5d7` (először rgb 30,250,170 volt – túl világos szövegnek; alertben a Bootstrap sötétebb `text-success-emphasis`-t használ), Danger `#ff2c66`, Warning `#f3d51d`. `styles.scss`: `@use 'bootstrap/scss/bootstrap' with ($info: ..., $success: ..., $danger: ..., $warning: ...)`. A többi szín később.
+
+**Tanulság:** mindig a telepített verzió dokumentációját nézd (getbootstrap.com jobb felső sarok: 5.3).
