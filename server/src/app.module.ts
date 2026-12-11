@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService }  from '@nestjs/config';
 import { Module }                       from '@nestjs/common';
 import { AppController }                from '@/app.controller';
 import { AuthModule }                   from '@/auth/auth.module';
+import { MailModule }                   from '@/mail/mail.module';
 import { UsersModule }                  from '@/users/users.module';
 import { envValidationSchema }          from '@/config/env.validation';
 import { LettersModule }                from '@/letters/letters.module';
@@ -33,6 +34,7 @@ import { CategoriesModule }             from '@/categories/categories.module';
     LettersModule,
     UsersModule,
     AuthModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -240,3 +240,27 @@
 4. `migration:generate -- src/migrations/CreateOtpCodes` → CREATE TABLE + CREATE INDEX; a `down` fordított sorrendben bont. `migration:run` → mindkettő lefutott, mindig csak az új.
 
 **Tanulság:** migráció előtt mindig átnézzük a generált fájlt; `... | null` mezőnél `type` kell.
+
+---
+
+## Kitérő – info@feketebela.hu levélküldés javítása (2026-12-11)
+
+- A saját levelezés (info@feketebela.hu, a barát által üzemeltetett szerver) nem tudott küldeni: nem volt SPF-rekord.
+- `dig TXT feketebela.hu +short` → üres. Rackhost DNS → Új rekord: Hosztnév üres (= a domain), Típus `TXT`, Érték `v=spf1 ip4:193.201.186.122 ~all`, TTL 3600. Ellenőrzés: `dig` → megjelent; próbalevél Gmailbe → megérkezett, „Eredeti megjelenítése” → SPF: PASS.
+- Fontos: a **Railway Hobby csomag tiltja a kimenő SMTP-t** (25/465/587/2525) – csak Pro-tól elérhető. Ezért az ország-város élesben HTTPS API-s levélküldő szolgáltatót használ (feladó lehet `@feketebela.hu`); az SPF-et akkor bővíteni kell (`include:...`), egy domainhez csak **egy** SPF-rekord lehet.
+- Később: DKIM + DMARC a baráttól.
+- Visszajelzés Bélától (ismét): egy üzenet = egy lépés, várni a válaszra.
+
+---
+
+## Lecke 13 – OTP-belépés (2. rész): levélküldő és kódkérés (2026-12-11)
+
+**Amit csináltunk:**
+1. `src/mail/mailer.ts`: `export abstract class Mailer { abstract sendOtp(email, code): Promise<void> }`. Abstract class és nem interface, mert az interface futáskor eltűnik, a DI-nek viszont futáskori kulcs kell.
+2. `src/mail/console-mailer.ts`: `ConsoleMailer extends Mailer` → `Logger`-rel a terminálba írja a kódot.
+3. `npx nest g module mail` → `providers: [{ provide: Mailer, useClass: ConsoleMailer }]`, `exports: [Mailer]`. Később csak a `useClass` cserélődik.
+4. `OTP_SECRET` (`openssl rand -hex 32`) a `.env`-be, üresen a `.env.example`-be, Joi: `Joi.string().min(32).required()`. Kérdés: miért HMAC és nem argon2? → hash = egyirányú; argon2 = lassú, jelszóhoz (évekig él, offline próbálgatható); HMAC = gyors, titkos kulccsal, rövid életű kódhoz (10 perc, 5 próba). Jelszó nincs → argon2 nem kell. (Az argon2 csak a Lecke 11 végén, a régi tervnél került elő.)
+5. `npx nest g service auth/otp --flat --no-spec`; `AuthModule` `imports`: `MailModule`. `OtpService.request(email)`: `randomInt(0, 1_000_000)` + `padStart(6, '0')`, `createHmac('sha256', OTP_SECRET)`, `save({ email, codeHash, expiresAt: +10 perc })`, `mailer.sendOtp`. `@InjectRepository(OtpCode)` = táblaelérés.
+6. `RequestOtpDto` (`@Transform` trim + kisbetű, `@IsEmail()`, `@MaxLength(255)`); `npx nest g controller auth --no-spec`; `@Post('otp/request')` + `@HttpCode(204)` – a kód sosem megy vissza a válaszban.
+7. Próba: `curl` → `204 No Content`; napló: `OTP → teszt@pelda.hu: 685543` (kisbetűsítve).
+8. Feladat: `SELECT ... FROM otp_codes` → `code_hash` hosszú hash (nem a kód), `expires_at` +10 perc (UTC, `+00`), `attempts` 0.
