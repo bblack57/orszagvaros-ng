@@ -222,3 +222,21 @@
 3. Színek (Béla): Primary = Bootstrap alapkék (`#0d6efd`), Info `#2896e6`, Success `#0ff5d7` (először rgb 30,250,170 volt – túl világos szövegnek; alertben a Bootstrap sötétebb `text-success-emphasis`-t használ), Danger `#ff2c66`, Warning `#f3d51d`. `styles.scss`: `@use 'bootstrap/scss/bootstrap' with ($info: ..., $success: ..., $danger: ..., $warning: ...)`. A többi szín később.
 
 **Tanulság:** mindig a telepített verzió dokumentációját nézd (getbootstrap.com jobb felső sarok: 5.3).
+
+---
+
+## Lecke 12 – OTP-belépés (1. rész): adatbázis (2026-12-11)
+
+**Döntések (Béla):**
+- Jelszó nincs: csak e-mail + felhasználónév; belépés e-mailes OTP-vel és Google-lel. A passkey marad (OTP/Google után felvehető).
+- Sorrend: (1) OTP ConsoleMailerrel, (2) JWT cookie + Guard + `@Public()`, (3) Google, (4) valódi levélküldés, (5) Passkey.
+- E-mail: a régi m3gan Google OAuth-kliense (Gmail API a saját fiókkal) nem jó: magán-feladó, teljes postafiók-hozzáférés kockázata, napi limit, lejáró token, lezárt projekt. Opció: külön játék-Gmail vagy tranzakciós szolgáltató (pl. Resend/Brevo) saját domainnel – a deploy előtt döntünk; a kód `Mailer` interfész mögé kerül. Google-belépéshez új OAuth-kliens kell.
+- A `docs/terv.md` frissítve.
+
+**Amit csináltunk:**
+1. `User` entity: a `passwordHash` törölve; `username` → `nullable` (első belépéskor még nincs). Hiba elkerülve: `string | null` típusnál kötelező a `type: 'varchar'` (különben `Data type "Object" ... is not supported`).
+2. `migration:generate -- src/migrations/PasswordlessUsers` → `DROP COLUMN "password_hash"`, `ALTER COLUMN "username" DROP NOT NULL`. A `down` csak üres táblán működne (null felhasználónevek; kötelező oszlop alapérték nélkül) – élesben néha kézzel kell kiegészíteni.
+3. `npx nest g module auth`; `src/auth/otp-code.entity.ts` (`otp_codes`: `email` + `@Index()`, `code_hash`, `expires_at`, `attempts` alap 0, `consumed_at` nullable, `created_at`); `TypeOrmModule.forFeature([OtpCode])`.
+4. `migration:generate -- src/migrations/CreateOtpCodes` → CREATE TABLE + CREATE INDEX; a `down` fordított sorrendben bont. `migration:run` → mindkettő lefutott, mindig csak az új.
+
+**Tanulság:** migráció előtt mindig átnézzük a generált fájlt; `... | null` mezőnél `type` kell.

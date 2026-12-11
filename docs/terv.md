@@ -14,7 +14,8 @@
 - **Frontend:** legújabb Angular (standalone komponensek, signals, RxJS, Router, Reactive Forms), ng-bootstrap, ngx-translate (hu/en).
 - **Backend:** NestJS (modulok, DI, DTO + class-validator, Guard-ok, WebSocket Gateway), TypeORM migrációkkal, PostgreSQL (helyben a közös `shared-postgresql` konténerben, saját adatbázissal és felhasználóval).
 - **Node.js:** 24 LTS (`.nvmrc`).
-- **Auth:** jelszó + JWT httpOnly cookie-ban, utána Passkey (WebAuthn).
+- **Auth:** jelszó nélkül – csak e-mail + felhasználónév. Belépés: e-mailes OTP-kód vagy Google-fiók; utána Passkey (WebAuthn). JWT httpOnly cookie-ban. Levélküldés `Mailer` interfész mögött (fejlesztéskor `ConsoleMailer`, élesben tranzakciós szolgáltató vagy külön Gmail-fiók – deploy előtt döntünk). Google-belépéshez új, csak ehhez a projekthez tartozó OAuth-kliens.
+- **Jogosultság:** globális `user` / `admin` + szobaszintű `host` / játékos.
 - **AI-ellenőrzés:** Gemini (Google Search grounding, fizetős szint, költségkorláttal); OpenAI cserélhető tartalék, env változóval választható (`AnswerValidator` interfész).
 - **Deploy:** Railway, 3 service (client, server, PostgreSQL), Dockerfile-okkal.
   - `orszagvaros.feketebela.hu` → frontend
@@ -51,7 +52,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 0. **Alapok:** repó, `client/` + `server/`, dokumentáció, `.nvmrc`, `@/` alias
 1. **NestJS alapok:** modul, controller, service, DI, config/env, PostgreSQL + TypeORM migrációk, DTO-validáció
 2. **Angular alapok:** előbb Bootstrap + SCSS, utána ngx-translate (minden szöveg fordítási kulcsból), csak ezután az első saját oldal; komponens, signals, routing, service, HttpClient
-3. **Auth:** regisztráció, belépés, JWT cookie, Guard + interceptor, utána Passkey
+3. **Auth:** (1) OTP-belépés ConsoleMailerrel, (2) JWT cookie, Guard, `@Public()`, (3) Google-belépés, (4) valódi levélküldés, (5) Passkey
 4. **Szobák (REST):** létrehozás, csatlakozás, kilépés, törlés (csak host), lobby
 5. **Valós idő:** WebSocket Gateway, élő szobaállapot, játékoslista
 6. **Kör-életciklus:** pörgetés, a három kör-mód, beküldés és zárolás
