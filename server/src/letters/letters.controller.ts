@@ -11,12 +11,12 @@ export class LettersController {
   findAll() {
     return this.lettersService.findAll();
   }
-
+  
   @Get(':key')
   findOne(@Param('key') key: string) {
     return this.lettersService.findOne(key);
   }
-
+  
   @Post('draw')
   @HttpCode(200)
   draw(@Body() body: DrawLetterDto) {

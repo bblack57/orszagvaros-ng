@@ -3,10 +3,10 @@ import { JwtService }                       from '@nestjs/jwt';
 import { ConfigService }                    from '@nestjs/config';
 import { OtpService }                       from '@/auth/otp.service';
 import { UsersService }                     from '@/users/users.service';
-import { JwtAuthGuard }                     from '@/auth/jwt-auth.guard';
+import { Public }                           from '@/auth/public.decorator';
 import { VerifyOtpDto }                     from '@/auth/dto/verify-otp.dto';
 import { RequestOtpDto }                    from '@/auth/dto/request-otp.dto';
-import { Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 
 @Controller('auth')
 export class AuthController {
@@ -17,12 +17,14 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
+  @Public()
   @Post('otp/request')
   @HttpCode(204)
   async requestOtp(@Body() dto: RequestOtpDto): Promise<void> {
     await this.otpService.request(dto.email);
   }
 
+  @Public()
   @Post('otp/verify')
   @HttpCode(200)
   async verifyOtp(@Body() dto: VerifyOtpDto, @Res({ passthrough: true }) res: Response) {
@@ -41,7 +43,6 @@ export class AuthController {
   }
   
   @Get('me')
-  @UseGuards(JwtAuthGuard)
   async me(@Req() req: Request & { userId: string }) {
     const user = await this.usersService.findById(req.userId);
     if (!user) 
@@ -50,6 +51,7 @@ export class AuthController {
     return { id: user.id, email: user.email, username: user.username };
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(204)
   logout(@Res({ passthrough: true }) res: Response): void {

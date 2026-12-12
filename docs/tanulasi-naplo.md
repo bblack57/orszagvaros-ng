@@ -293,3 +293,24 @@
 7. `UsersService.findById`; `GET /api/auth/me` + `@UseGuards(JwtAuthGuard)`.
 8. Próbák: cookie nélkül `401`; kód → `verify -c /tmp/ov-cookies.txt` → `Set-Cookie: access_token=...; HttpOnly; SameSite=Lax`; `me -b ...` → `200`. A JWT 3 része: fejléc.tartalom.aláírás; a tartalom (`sub`, `iat`, `exp`) olvasható → titok nem kerül bele.
 9. Feladat: `POST /api/auth/logout`. Hibák menet közben: a próba a végpont megírása előtt futott (404); `@Res()` passthrough nélkül → a kérés válasz nélkül lóg; a guard + felhasználókeresés felesleges/káros (lejárt tokennel sosem lehetne kijelentkezni); `'404 NOT_FOUND'` nem érvényes kód; `@HttpCode(204)`; `async` nélkül, `: void` visszatérési típussal (szándékot jelez, véd a véletlen `return` ellen). Végeredmény: `204`, `Set-Cookie: access_token=; Expires=1970...` → `me` → `401`.
+
+---
+
+## Kiegészítés – saját kérdés-válasz fájl (2026-12-12)
+
+- Béla kérése: a kérdései és a válaszok egy külön, gitbe nem kerülő fájlban: `docs/kerdesek-valaszok.md` (témák szerint, dátummal, visszamenőleg feltöltve). A gyökér `.gitignore`-ba felvéve; `git status` → nem jelenik meg. Commit tag nélkül: „kérdések-válaszok fájl kizárása a gitből”.
+
+---
+
+## Lecke 16 – Globális Guard és `@Public()` (2026-12-12)
+
+**Cél:** minden végpont alapból védett; a nyilvánosakat kifejezetten jelöljük → egy elfelejtett jelölés legfeljebb túl szigorú, nem véletlenül nyitott.
+
+**Amit csináltunk:**
+1. `src/auth/public.decorator.ts`: `IS_PUBLIC_KEY = 'isPublic'`, `Public = () => SetMetadata(IS_PUBLIC_KEY, true)` („cédula”).
+2. `JwtAuthGuard`: `Reflector` a konstruktorban; `getAllAndOverride(IS_PUBLIC_KEY, [context.getHandler(), context.getClass()])` → ha nyilvános, `return true` (metóduson és osztályon is keresi).
+3. `AuthModule`: `providers: [..., { provide: APP_GUARD, useClass: JwtAuthGuard }]` → minden végpontra, DI-vel (megkapja a `JwtService`-t, `Reflector`-t). Próba: `/api/categories` → `401`.
+4. `@Public()`: `otp/request`, `otp/verify`, `logout`. A `me`-ről a `@UseGuards` törölve (a globális guard védi). Próba: kódkérés → `204`.
+5. Feladat: `CategoriesController` → `@Public()` az **osztályon**; `LettersController` → védett. Hibák: a `@Public()` először csak a `findAll` metóduson volt (a `/categories/city` védett maradt), a `draw` nyilvános lett, a `me`-n bennmaradt a `@UseGuards` (kétszer futott a guard). Javítás után: `/categories/city` `200`, `/letters/draw` `401`, `/letters` `401`. Megjegyzés: az `isPublic` ellenőrzés legyen a `canActivate` legelején.
+
+**Tanulság:** a próba csak azt bizonyítja, amit tesztel – mindig a kódot is át kell nézni.

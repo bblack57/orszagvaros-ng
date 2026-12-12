@@ -1,11 +1,13 @@
 //  server/src/auth/auth.module.ts
 import { JwtModule }      from '@nestjs/jwt';
-import { ConfigService }  from '@nestjs/config';
 import { TypeOrmModule }  from '@nestjs/typeorm';
+import { APP_GUARD }      from '@nestjs/core';
+import { ConfigService }  from '@nestjs/config';
 import { Module }         from '@nestjs/common';
 import { MailModule }     from '@/mail/mail.module';
 import { OtpService }     from '@/auth/otp.service';
 import { UsersModule }    from '@/users/users.module';
+import { JwtAuthGuard }   from '@/auth/jwt-auth.guard';
 import { AuthController } from '@/auth/auth.controller';
 import { OtpCode }        from '@/auth/otp-code.entity';
 
@@ -18,7 +20,7 @@ import { OtpCode }        from '@/auth/otp-code.entity';
         signOptions: { expiresIn: '30d' },
       }),
     }),],
-  providers: [OtpService],
+  providers: [OtpService, { provide: APP_GUARD, useClass: JwtAuthGuard }],
   controllers: [AuthController],
 })
 
