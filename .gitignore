@@ -20,3 +20,6 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Saját kérdések-válaszok (nem kerül a gitbe)
+docs/kerdesek-valaszok.md
