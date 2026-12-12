@@ -15,4 +15,8 @@ export class UsersService {
     return this.usersRepo.save({ email });
   }
 
+  findById(id: string): Promise<User | null> {
+    return this.usersRepo.findOneBy({ id });
+  }
+
 }

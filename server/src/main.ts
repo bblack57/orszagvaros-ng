@@ -1,4 +1,5 @@
 //  src/main.ts
+import cookieParser                                     from 'cookie-parser';
 import { NestFactory }                                  from '@nestjs/core';
 import { AppModule }                                    from '@/app.module';
 import { ConfigService }                                from '@nestjs/config';
@@ -8,6 +9,7 @@ import { AllExceptionsFilter }                          from '@/common/filters/a
 async function bootstrap() {
   const logger  = new Logger('Bootstrap');
   const app     = await NestFactory.create(AppModule);
+  app.use(cookieParser());
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({

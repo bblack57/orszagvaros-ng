@@ -11,7 +11,8 @@
     "NO_LETTERS_LEFT": "Elfogyottak a betűk.",
     "OTP_INVALID": "Hibás kód.", 
     "OTP_EXPIRED": "A kód lejárt. Kérj új kódot.", 
-    "OTP_TOO_MANY_ATTEMPTS": "Túl sok hibás próbálkozás. Kérj új kódot."
+    "OTP_TOO_MANY_ATTEMPTS": "Túl sok hibás próbálkozás. Kérj új kódot.",
+    "AUTH_REQUIRED": "A folytatáshoz jelentkezz be."
   },
   "home": {
     "title": "Üdv az Ország-város játékban!",

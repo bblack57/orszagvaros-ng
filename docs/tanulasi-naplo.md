@@ -278,3 +278,18 @@
 6. Feladat: `hu.json` `errors`: `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`.
 
 **Tanulság:** a tesztnél a „váratlan” eredmény is információ – itt egy biztonsági hibát mutatott meg.
+
+---
+
+## Lecke 15 – Bejelentkezve maradás: JWT httpOnly cookie-ban (2026-12-12)
+
+**Amit csináltunk:**
+1. `npm install @nestjs/jwt cookie-parser`, `npm install -D @types/cookie-parser`.
+2. `JWT_SECRET` (`openssl rand -hex 32`) – külön kulcs, nem az `OTP_SECRET`; `.env`, `.env.example`, Joi `min(32).required()`.
+3. `main.ts`: `app.use(cookieParser())` → `req.cookies`.
+4. `AuthModule`: `JwtModule.registerAsync({ inject: [ConfigService], useFactory: ... secret, signOptions: { expiresIn: '30d' } })`.
+5. `verifyOtp`: `jwtService.signAsync({ sub: user.id })` → `res.cookie('access_token', token, { httpOnly, secure: production, sameSite: 'lax', maxAge: 30 nap, path: '/' })`; `@Res({ passthrough: true })`.
+6. `src/auth/jwt-auth.guard.ts`: `CanActivate` – cookie → `verifyAsync` → `req.userId = payload.sub`; különben `401 AUTH_REQUIRED` (mindig ugyanaz a kód).
+7. `UsersService.findById`; `GET /api/auth/me` + `@UseGuards(JwtAuthGuard)`.
+8. Próbák: cookie nélkül `401`; kód → `verify -c /tmp/ov-cookies.txt` → `Set-Cookie: access_token=...; HttpOnly; SameSite=Lax`; `me -b ...` → `200`. A JWT 3 része: fejléc.tartalom.aláírás; a tartalom (`sub`, `iat`, `exp`) olvasható → titok nem kerül bele.
+9. Feladat: `POST /api/auth/logout`. Hibák menet közben: a próba a végpont megírása előtt futott (404); `@Res()` passthrough nélkül → a kérés válasz nélkül lóg; a guard + felhasználókeresés felesleges/káros (lejárt tokennel sosem lehetne kijelentkezni); `'404 NOT_FOUND'` nem érvényes kód; `@HttpCode(204)`; `async` nélkül, `: void` visszatérési típussal (szándékot jelez, véd a véletlen `return` ellen). Végeredmény: `204`, `Set-Cookie: access_token=; Expires=1970...` → `me` → `401`.
