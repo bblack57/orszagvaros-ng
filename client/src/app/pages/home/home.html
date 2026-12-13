@@ -8,7 +8,9 @@
         <h2 class="card-title h5">{{ 'home.cards.play.title' | translate }}</h2>
         <p class="card-text flex-grow-1">{{ 'home.cards.play.text' | translate }}</p>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-primary btn-sm" disabled>{{ 'home.cards.play.create' | translate }}</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="createRoom()" [disabled]="loading()">
+            {{ 'home.cards.play.create' | translate }}
+          </button>
           <button type="button" class="btn btn-outline-primary btn-sm" disabled>{{ 'home.cards.play.join' | translate }}</button>
         </div>
       </div>

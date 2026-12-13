@@ -33,6 +33,17 @@
     "AUTH_REQUIRED": "A folytatáshoz jelentkezz be.",
     "USERNAME_TAKEN": "Ez a felhasználónév már foglalt."
   },
+  "room": {
+    "title": "Szoba",
+    "code": "Szobakód",
+    "inviteLink": "Meghívó link",
+    "copy": "Másolás",
+    "players": "Játékosok",
+    "host": "host",
+    "leave": "Kilépés",
+    "loading": "Betöltés…",
+    "copied": "Másolva!"
+  },
   "home": {
     "title": "Üdv az Ország-város játékban!",
     "subtitle": "Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz a barátaiddal.",

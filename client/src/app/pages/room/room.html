@@ -1,0 +1,40 @@
+@if (room(); as r) {
+  <h1 class="mb-3">{{ 'room.title' | translate }}: {{ r.code }}</h1>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <label for="invite" class="form-label small text-body-secondary">{{ 'room.inviteLink' | translate }}</label>
+      <div class="input-group input-group-sm">
+        <input id="invite" type="text" class="form-control" [value]="inviteLink()" readonly />
+        <button type="button" class="btn btn-outline-primary" (click)="copyLink()">
+          {{ (copied() ? 'room.copied' : 'room.copy') | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h6">{{ 'room.players' | translate }} ({{ r.members.length }})</h2>
+      <ul class="list-group list-group-flush">
+        @for (m of r.members; track m.id) {
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ m.username }}
+            @if (m.id === r.hostId) {
+              <span class="text-body-secondary small">{{ 'room.host' | translate }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+  @if (!isHost()) {
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="leave()">
+      {{ 'room.leave' | translate }}
+    </button>
+  }
+} @else if (errorCode(); as code) {
+  <div class="alert alert-danger">{{ 'errors.' + code | translate }}</div>
+} @else {
+  <p class="text-body-secondary">{{ 'room.loading' | translate }}</p>
+}

@@ -379,3 +379,23 @@
 6. `getForMember(code, userId)`: `find({ where: { roomId }, relations: { user: true }, order: { joinedAt: 'ASC' } })`; nem tag → `403 ROOM_FORBIDDEN` (≠ 401); csak `id` + `username` megy ki (e-mail nem – személyes adat). `@Get(':code')` + `code.toUpperCase()`. Próba: Béla és Yoda csatlakozási sorrendben.
 7. Feladat: `leave(code, userId)`: `404`; host → `409 HOST_CANNOT_LEAVE` (a törlés **előtt**); `membersRepo.delete(...)`; `Promise<void>`. Controller: `@Post(':code/leave')` + `@HttpCode(204)` + `@Param('code')`. Hibák: először `join`-t hívott és nem létező `dto`-t használt. Próba: Yoda kilép `204` → Yoda `403` → Béla (host) `409`.
 8. Mellékes: a `;` a VS Code-ban nem működött (Mac magyar billentyűzet: a Shift + , kérdőjel) – később magától rendbe jött.
+
+---
+
+## Lecke 21 – Szobák a kliensen (1. rész, folyamatban) (2026-12-13)
+
+**Megbeszélés:** curl-nél a fejlécek többnyire feleslegesek → próbaparancsok mostantól: `curl -s -w ' → %{http_code}\n' ...` (csak törzs + státusz); `-i` csak ha egy fejléc kell. Pontosítás: az `-s` nem a fejléceket rejti, hanem a folyamatjelzőt.
+
+**Amit csináltunk:**
+1. `npx ng g service services/room-api` → `RoomApi`: `type RoomStatus` (unió), `interface RoomSummary`, `RoomMember`, `RoomDetails extends RoomSummary`; `create()`, `join(code)`, `get(code)`, `leave(code)` (template string: `` `/api/rooms/${code}` ``).
+2. Home: „Szoba létrehozása” → ha nincs belépve `/login`, különben `roomApi.create()` → `router.navigate(['/room', room.code])`; `loading` signal.
+3. `npx ng g component pages/room`, útvonal `room/:code`, `app.config.ts`: `provideRouter(routes, withComponentInputBinding())` → `readonly code = input.required<string>()` (az útvonal-paraméter automatikusan az inputba kerül; React: props).
+4. Betöltés `ngOnInit`-ben (ott már ki van töltve az input; konstruktorban még nem), `implements OnInit`; `room` és `errorCode` signal. `NG8113` figyelmeztetés: a `TranslatePipe` még nem volt használva a sablonban → a sablonnal eltűnt.
+5. `room.html`: három állapot (`@if` adat / `@else if` hiba / `@else` betöltés), játékoslista `list-group`, a host jelölése halvány „host” felirattal (nem badge). `hu.json` `room.*`.
+6. Kérdés: a pgAdminben nem látszott az `orszagvaros` adatbázis → Databases → Refresh.
+7. Meghívó link: `inviteLink = computed(() => `${location.origin}/join/${this.code()}`)`, másolás `navigator.clipboard.writeText` + 2 mp-es „Másolva!” (`copied` signal, `setTimeout`), `input-group`.
+8. Kilépés gomb: `isHost = computed(() => this.room()?.hostId === this.auth.user()?.id)`; hostnak nem jelenik meg; `leave()` → főoldal. Rendezés: előbb a signalok, utána a belőlük számolt `computed`-ok.
+
+**Visszajelzés Bélától:** a `/join` oldal feladatként túl nagy volt (új oldal + útvonal + belépés-ellenőrzés + hibák + kétfelhasználós próba, csak tippekkel). Ez nem az a tanulási mód, amiben megállapodtunk. → Holnap a `/join` oldalt **együtt, lépésenként** építjük; a lecke végi feladatok kicsik, és pontosan az előtte együtt megcsinált minta kis változatai.
+
+Folytatás: `/join/:code` oldal, Home „Csatlakozás” gomb, hibakódok a `hu.json`-ba, kétfelhasználós próba (privát ablak).
