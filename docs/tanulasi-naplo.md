@@ -352,3 +352,16 @@
 7. Feladat (Béla, segítséggel): `pages/username` oldal + `username` útvonal; Reactive Form (`Validators.required`, ugyanaz a regex), `save()` → `updateUsername` → főoldal; `hu.json` `username.*` + `errors.USERNAME_TAKEN`; `login.ts`: `next: (user) => navigateByUrl(user.username ? '/' : '/username')`.
    Javítások menet közben: felesleges `step`/`changeUsername`; `(ngSubmit)` csak összehasonlított, nem hívta a `save()`-et; `type="username"` → `type="text"`, `id` = `label for`; a szövegek először az `auth` részbe (és a login `intro`-ja) kerültek; a `USERNAME_TAKEN` és a login-átirányítás kimaradt.
 8. Próba: `masik@pelda.hu` → belépés után a név-oldalra vitt; `Béla` → „foglalt”; másik név → elfogadva.
+
+---
+
+## Lecke 19 – Szobák (1. rész): adatbázis és létrehozás (2026-12-13)
+
+**Amit csináltunk:**
+1. `npx nest g module rooms`; `src/rooms/room.entity.ts`: `rooms` (`code` 6 karakter, egyedi; `@ManyToOne(() => User, { onDelete: 'CASCADE' })` + `@JoinColumn({ name: 'host_id' })` és külön `hostId` oszlop; `enum RoomStatus` (lobby/playing/finished) → PostgreSQL-enum, alap `lobby`; `created_at`).
+2. `src/rooms/room-member.entity.ts`: `room_members` – összetett elsődleges kulcs (`room_id` + `user_id` két `@PrimaryColumn`), két `@ManyToOne` CASCADE-del, `joined_at`. „Sok a sokhoz” kapcsolat → külön tábla. `forFeature([Room, RoomMember])`.
+3. `migration:generate -- src/migrations/CreateRooms` → CREATE TYPE (enum), 2 tábla, 3 FOREIGN KEY; a `down` fordított sorrendben (FK → táblák → enum). `migration:run` ✓.
+4. `RoomsService.create(hostId)`: `dataSource.transaction(manager => ...)` – a szoba és a host tagsága együtt jön létre (vagy egyik sem); kód: `CODE_ALPHABET` hasonló karakterek nélkül (`0/O`, `1/I`), 6 karakter, `randomInt`, max. 10 próba ütközés ellen.
+5. `RoomsController`: `@Post()` → `201 Created` (itt tényleg létrejön valami), `@CurrentUserId()`, védett.
+6. Próba: a régi cookie-fájl eltűnt (a macOS újraindításkor üríti a `/tmp`-t) → újra belépés curl-lel → `POST /api/rooms` → `{"code":"X7VFKA","status":"lobby"}`.
+7. Feladat: JOIN-os lekérdezés (`room_members` ⨝ `rooms` ⨝ `users`) → `X7VFKA | lobby | Béla`.
