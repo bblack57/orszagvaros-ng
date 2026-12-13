@@ -1,15 +1,20 @@
-import { DataSource } from 'typeorm';
-import { randomInt }  from 'node:crypto';
-import { Injectable } from '@nestjs/common';
-import { Room }       from '@/rooms/room.entity';
-import { RoomMember } from '@/rooms/room-member.entity';
+import { InjectRepository }       from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { randomInt }              from 'node:crypto';
+import { Room, RoomStatus }       from '@/rooms/room.entity';
+import { RoomMember }             from '@/rooms/room-member.entity';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 const CODE_LENGTH   = 6;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 @Injectable()
 export class RoomsService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    @InjectRepository(Room) private readonly roomsRepo: Repository<Room>,
+    @InjectRepository(RoomMember) private readonly membersRepo: Repository<RoomMember>,
+  ) {}
 
   async create(hostId: string): Promise<Room> {
     return this.dataSource.transaction(async (manager) => {
@@ -18,6 +23,56 @@ export class RoomsService {
       await manager.save(RoomMember, { roomId: room.id, userId: hostId });
       return room;
     });
+  }
+
+  async join(code: string, userId: string): Promise<Room> {
+    const room = await this.roomsRepo.findOneBy({ code });
+    if (!room) 
+      throw new NotFoundException({ code: 'ROOM_NOT_FOUND' });
+
+    const isMember = await this.membersRepo.existsBy({ roomId: room.id, userId });
+    if (isMember) 
+      return room;
+
+    if (room.status !== RoomStatus.Lobby) 
+      throw new ConflictException({ code: 'ROOM_NOT_JOINABLE' });
+
+    await this.membersRepo.save({ roomId: room.id, userId });
+    return room;
+  }
+
+  async getForMember(code: string, userId: string) {
+    const room = await this.roomsRepo.findOneBy({ code });
+    if (!room) 
+      throw new NotFoundException({ code: 'ROOM_NOT_FOUND' });
+
+    const members = await this.membersRepo.find({
+      where: { roomId: room.id },
+      relations: { user: true },
+      order: { joinedAt: 'ASC' },
+    });
+
+    if (!members.some((m) => m.userId === userId)) 
+      throw new ForbiddenException({ code: 'ROOM_FORBIDDEN' });
+
+    return {
+      id: room.id,
+      code: room.code,
+      status: room.status,
+      hostId: room.hostId,
+      members: members.map((m) => ({ id: m.user.id, username: m.user.username })),
+    };
+  }
+
+  async leave(code: string, userId: string): Promise<void> {
+    const room = await this.roomsRepo.findOneBy({ code });
+    if (!room) 
+      throw new NotFoundException({ code: 'ROOM_NOT_FOUND' });
+
+    if (room.hostId === userId)
+      throw new ConflictException({ code: 'HOST_CANNOT_LEAVE' });
+
+    await this.membersRepo.delete({ roomId: room.id, userId });
   }
 
   private async generateUniqueCode(repo: { existsBy: (where: { code: string }) => Promise<boolean> }): Promise<string> {

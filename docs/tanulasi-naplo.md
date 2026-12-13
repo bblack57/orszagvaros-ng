@@ -365,3 +365,17 @@
 5. `RoomsController`: `@Post()` → `201 Created` (itt tényleg létrejön valami), `@CurrentUserId()`, védett.
 6. Próba: a régi cookie-fájl eltűnt (a macOS újraindításkor üríti a `/tmp`-t) → újra belépés curl-lel → `POST /api/rooms` → `{"code":"X7VFKA","status":"lobby"}`.
 7. Feladat: JOIN-os lekérdezés (`room_members` ⨝ `rooms` ⨝ `users`) → `X7VFKA | lobby | Béla`.
+
+---
+
+## Lecke 20 – Szobák (2. rész): csatlakozás, szoba adatai, kilépés (2026-12-13)
+
+**Amit csináltunk:**
+1. `rooms/dto/join-room.dto.ts`: `@Transform` (trim + nagybetű), `@Matches(/^[A-HJ-NP-Z2-9]{6}$/)` (= a `CODE_ALPHABET`).
+2. Kérdés: jól értem a NestJS felépítését? → pontosítás: a DTO nem DB-művelet, hanem a kliens adatának leírása/ellenőrzése; nem minden mappában van controller/service (a modul mindig); Module = bejegyzés, Controller = kérés/válasz, Service = logika + DB.
+3. `RoomsService` konstruktor: `@InjectRepository(Room)`, `@InjectRepository(RoomMember)`. `join(code, userId)`: nincs → `404 ROOM_NOT_FOUND`; már tag → visszaadja (nem hiba, pl. újratöltés); nem `lobby` → `409 ROOM_NOT_JOINABLE`; különben `save`. Kérdés: számít a metódusok sorrendje? → nem; olvashatóság: folyamat sorrendje, public előbb, private utána.
+4. `@Post('join')` + `@HttpCode(200)` (tagság jön létre, nem szoba).
+5. Próba második felhasználóval (`masik@pelda.hu` = Yoda, külön cookie-fájl `/tmp/ov-masik.txt`): `{"code":"x7vfka"}` → `200`, nagybetűsítve.
+6. `getForMember(code, userId)`: `find({ where: { roomId }, relations: { user: true }, order: { joinedAt: 'ASC' } })`; nem tag → `403 ROOM_FORBIDDEN` (≠ 401); csak `id` + `username` megy ki (e-mail nem – személyes adat). `@Get(':code')` + `code.toUpperCase()`. Próba: Béla és Yoda csatlakozási sorrendben.
+7. Feladat: `leave(code, userId)`: `404`; host → `409 HOST_CANNOT_LEAVE` (a törlés **előtt**); `membersRepo.delete(...)`; `Promise<void>`. Controller: `@Post(':code/leave')` + `@HttpCode(204)` + `@Param('code')`. Hibák: először `join`-t hívott és nem létező `dto`-t használt. Próba: Yoda kilép `204` → Yoda `403` → Béla (host) `409`.
+8. Mellékes: a `;` a VS Code-ban nem működött (Mac magyar billentyűzet: a Shift + , kérdőjel) – később magától rendbe jött.
