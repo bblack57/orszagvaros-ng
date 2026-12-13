@@ -314,3 +314,24 @@
 5. Feladat: `CategoriesController` → `@Public()` az **osztályon**; `LettersController` → védett. Hibák: a `@Public()` először csak a `findAll` metóduson volt (a `/categories/city` védett maradt), a `draw` nyilvános lett, a `me`-n bennmaradt a `@UseGuards` (kétszer futott a guard). Javítás után: `/categories/city` `200`, `/letters/draw` `401`, `/letters` `401`. Megjegyzés: az `isPublic` ellenőrzés legyen a `canActivate` legelején.
 
 **Tanulság:** a próba csak azt bizonyítja, amit tesztel – mindig a kódot is át kell nézni.
+
+---
+
+## Döntés – gyorsabb első éles verzió (2026-12-12)
+
+- Béla célja: minél előbb működő NestJS + Angular referencia a GitHubon, és utána egy másik projekt (a saját webszerver lekapcsolásához).
+- Javaslat (elfogadva): az első éles verzióból kimarad a Google-belépés, a passkey és az AI-ellenőrzés (helyette OTP + host-ellenőrzés) → kb. 15 lecke múlva éles; utána bővítések. README képernyőképekkel és élő linkkel. A másik projekt az MVP élesítése után, ne párhuzamosan. Bevétel csak akkor, ha a játékot ténylegesen játsszák.
+
+---
+
+## Lecke 17 – Belépés a kliensen (2026-12-13)
+
+**Amit csináltunk:**
+1. `npx ng g service services/auth` → `Auth`: `interface CurrentUser { id, email, username }`, `user = signal<CurrentUser | null>(null)`, `isLoggedIn = computed(...)`, `loadMe()` (`subscribe({ next, error })`). Kérdés: miért `interface` és nem `type`? → objektum → interface, unió → type (szokás, egységesség).
+2. `App` konstruktor: `inject(Auth).loadMe()` → induláskor `GET /api/auth/me` (belépés nélkül `401` – rendben).
+3. Fejléc: `Auth.logout()`; `@if (auth.user(); as user) { név/e-mail + Kijelentkezés } @else { Belépés link }`; `user.username ?? user.email`; `hu.json` `auth.*`.
+4. `Auth.requestOtp()` / `verifyOtp()` – Observable-t ad vissza (az oldal iratkozik fel); `verifyOtp`: `.pipe(tap((user) => this.user.set(user)))`.
+5. `npx ng g component pages/login`, útvonal `login` a `**` előtt (először kimaradt → 404), `hu.json` szövegek (`codeSent` paraméterrel).
+6. `login.ts`: Reactive Forms – `fb.nonNullable.group({ email: [Validators.required, Validators.email], code: [Validators.required, Validators.pattern(/^\d{6}$/)] })`; `step` signal (`'email' | 'code'`), `loading`, `errorCode`; `markAsTouched()`; hibakód: `err.error?.code`; siker után `router.navigateByUrl('/')`.
+7. `login.html`: `[formGroup]`, `formControlName`, `(ngSubmit)` (Enterre is), `[class.is-invalid]`, `inputmode="numeric"`, `autocomplete="one-time-code"`, `form-control-sm`, hiba: `'errors.' + code | translate`.
+8. Próba: kód kérése → beillesztés → főoldal, fejlécben az e-mail. Feladat: F5 → bent marad; kijelentkezés → „Belépés”; rossz kód → „Hibás kód.”; `abc` e-mail → piros keret, nincs kérés. Mind működött.

@@ -2,6 +2,18 @@
   "app": {
     "title": "Ország-város"
   },
+  "auth": {
+    "login": "Belépés",
+    "logout": "Kijelentkezés",
+    "title": "Belépés",
+    "intro": "Add meg az e-mail-címedet, és küldünk egy 6 jegyű belépési kódot. Jelszó nem kell.",
+    "email": "E-mail-cím",
+    "code": "Belépési kód",
+    "codeSent": "Elküldtük a kódot a(z) {{email}} címre. 10 percig érvényes.",
+    "requestCode": "Kód kérése",
+    "verify": "Belépés",
+    "changeEmail": "Másik e-mail-cím"
+  },
   "errors": {
     "NOT_FOUND": "A keresett tartalom nem található.",
     "VALIDATION_FAILED": "Hibás adatok.",
