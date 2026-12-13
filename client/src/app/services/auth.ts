@@ -32,6 +32,12 @@ export class Auth {
       .pipe(tap((user) => this.user.set(user)));
   }
 
+  updateUsername(username: string) {
+    return this.http
+      .patch<CurrentUser>('/api/users/me', { username })
+      .pipe(tap((user) => this.user.set(user)));
+  }
+
   logout() {
     this.http.post<void>('/api/auth/logout', {}).subscribe(() => this.user.set(null));
   }

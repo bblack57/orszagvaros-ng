@@ -335,3 +335,20 @@
 6. `login.ts`: Reactive Forms – `fb.nonNullable.group({ email: [Validators.required, Validators.email], code: [Validators.required, Validators.pattern(/^\d{6}$/)] })`; `step` signal (`'email' | 'code'`), `loading`, `errorCode`; `markAsTouched()`; hibakód: `err.error?.code`; siker után `router.navigateByUrl('/')`.
 7. `login.html`: `[formGroup]`, `formControlName`, `(ngSubmit)` (Enterre is), `[class.is-invalid]`, `inputmode="numeric"`, `autocomplete="one-time-code"`, `form-control-sm`, hiba: `'errors.' + code | translate`.
 8. Próba: kód kérése → beillesztés → főoldal, fejlécben az e-mail. Feladat: F5 → bent marad; kijelentkezés → „Belépés”; rossz kód → „Hibás kód.”; `abc` e-mail → piros keret, nincs kérés. Mind működött.
+
+---
+
+## Lecke 18 – Felhasználónév megadása (2026-12-13)
+
+**Amit csináltunk (szerver):**
+1. `src/users/dto/update-username.dto.ts`: `@Transform` (trim), `@Matches(/^[\p{L}\p{N}_.-]{3,32}$/u)` – betű (ékezetes is), szám, `_ . -`, 3–32 karakter; `u` = Unicode-mód. Nincs kisbetűsítés.
+2. `UsersService.updateUsername(userId, username)`: `createQueryBuilder('u').where('LOWER(u.username) = LOWER(:username)').andWhere('u.id <> :userId').getExists()` → foglalt: `409 USERNAME_TAKEN`; nincs felhasználó: `404 USER_NOT_FOUND`; különben `save`. Paraméterezett lekérdezés (SQL-befecskendezés ellen).
+3. `src/auth/current-user-id.decorator.ts`: `createParamDecorator` → `@CurrentUserId() userId` (a `@Req()` + `req.userId` helyett).
+4. `npx nest g controller users --no-spec` → `@Patch('me')` (részleges módosítás; „me” → más nevét nem lehet átírni; védett, mert nincs `@Public()`).
+5. Próba curl-lel: belépés (`-s -c`) → `PATCH /api/users/me {"username":"Béla"}` → `"username":"Béla"`.
+
+**Amit csináltunk (kliens):**
+6. `Auth.updateUsername()` → `http.patch` + `tap(user.set)`.
+7. Feladat (Béla, segítséggel): `pages/username` oldal + `username` útvonal; Reactive Form (`Validators.required`, ugyanaz a regex), `save()` → `updateUsername` → főoldal; `hu.json` `username.*` + `errors.USERNAME_TAKEN`; `login.ts`: `next: (user) => navigateByUrl(user.username ? '/' : '/username')`.
+   Javítások menet közben: felesleges `step`/`changeUsername`; `(ngSubmit)` csak összehasonlított, nem hívta a `save()`-et; `type="username"` → `type="text"`, `id` = `label for`; a szövegek először az `auth` részbe (és a login `intro`-ja) kerültek; a `USERNAME_TAKEN` és a login-átirányítás kimaradt.
+8. Próba: `masik@pelda.hu` → belépés után a név-oldalra vitt; `Béla` → „foglalt”; másik név → elfogadva.

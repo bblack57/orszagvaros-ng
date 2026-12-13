@@ -49,7 +49,7 @@ export class Login {
     }
     this.start();
     this.auth.verifyOtp(email.value, code.value).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: (user) => this.router.navigateByUrl(user.username ? '/' : '/username'),
       error: (err: HttpErrorResponse) => this.fail(err),
     });
   }
