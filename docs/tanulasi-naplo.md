@@ -420,3 +420,24 @@ Folytatás: `/join/:code` oldal, Home „Csatlakozás” gomb, hibakódok a `hu.
 - Ne azt írjam, hogy „rossz helyen van”, hanem pontosan mit tegyen („töröld, mert …”).
 - Ne nevezzek ismert mintának olyat, ami új (a `FormControl` nem volt a login oldalon).
 - Flex helyett grid / row + col; a kártyák legyenek fix szélességűek, ne nyúljanak a képernyővel.
+
+---
+
+## Lecke 22 – Szobanév (1. rész, folyamatban) (2026-12-14)
+
+**Előtte (Lecke 21 után):** a lobbyban a meghívó link mező helyett egyetlen „Link másolása” gomb (csak a host látja), kattintásra 2 mp-re „Másolva!”. A link végleg marad (más csatornán küldhető). A `hu.json`-ból a `room.inviteLink` törölve.
+
+**Döntések:** sorrend: szobanév → „Saját szobáim” kártya (3 kártyás rács) → törlés; tagok + online állapot a WebSocket után (asztalon egér fölé, mobilon hosszan nyomva); átnevezés MVP után. A szobát továbbra is a kód azonosítja. A név nem kötelező; üresen `null`, ilyenkor a kód látszik. `terv.md`-be: forgalomfigyelés (akár Home Assistanttal), támogatási lehetőség, Jitsi videocset.
+
+**Amit csináltunk:**
+1. `room.entity.ts`: `@Column({ type: 'varchar', length: 40, nullable: true }) name: string | null;` – javítások: `unique` nem kell (a név nem azonosító), `roomname` → `name`, 32 → 40.
+2. Migráció: `migration:generate -- src/migrations/AddRoomName` (beszédes név; az első próbálkozás `UPdateneme` volt) → `ALTER TABLE "rooms" ADD "name" character varying(40)` → `migration:run` ✓.
+3. `dto/create-room.dto.ts`: `@Transform` (csak `trim`, nagybetűsítés nélkül), `@IsString()`, `@IsOptional()` (új), `@MaxLength(40)`, `name?: string;`.
+4. `RoomsService.create(hostId, name?)`: `manager.save(Room, { code, hostId, name: name || null })` – az üres szöveg is `null` legyen.
+5. Controller: elsőre új végpont lett (`@Post('name')`) → helyesen a meglévő `@Post() create` kapja a `@Body() dto: CreateRoomDto`-t, és visszaadja a `name`-et is.
+6. `getForMember`: `name: room.name` a válaszba.
+7. Próba curl-lel: névvel → `"Pénteki család"` `201`; `{}` → `null`; `"   "` → `null`; `GET /api/rooms/G7XT6K` → név is ✓. Kérdés: miért jön létre minden hívásra új szoba, ha a cookie-fájl nem változik? → a cookie csak azt mondja meg, ki vagy; a `POST /api/rooms` minden hívásra új szobát hoz létre.
+
+**Megállapodás Bélával:** minden új rész előtt átbeszéljük a tervet: mit csinálunk, mely fájlok változnak és miért, milyen sorrendben, mit és honnan kell importálni (és mit miért nem). Csak utána kódolunk, lépésenként; Béla többet fog kérdezni.
+
+Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `home.html` (névmező), `room.html` (cím: név vagy kód, alatta a kód).

@@ -15,6 +15,9 @@ export class Room {
   @Column({ length: 6, unique: true })
   code: string;
 
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  name: string | null;
+
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'host_id' })
   host: User;

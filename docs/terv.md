@@ -53,14 +53,17 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 1. **NestJS alapok:** modul, controller, service, DI, config/env, PostgreSQL + TypeORM migrációk, DTO-validáció
 2. **Angular alapok:** előbb Bootstrap + SCSS, utána ngx-translate (minden szöveg fordítási kulcsból), csak ezután az első saját oldal; komponens, signals, routing, service, HttpClient
 3. **Auth:** (1) OTP-belépés ConsoleMailerrel, (2) JWT cookie, Guard, `@Public()`, (3) Google-belépés, (4) valódi levélküldés, (5) Passkey
-4. **Szobák (REST):** létrehozás, csatlakozás, kilépés, törlés (csak host), lobby
-5. **Valós idő:** WebSocket Gateway, élő szobaállapot, játékoslista
+4. **Szobák (REST):** létrehozás, csatlakozás, kilépés, lobby; majd (sorrendben): (a) szobanév (`name` oszlop, migráció; az azonosítás továbbra is a kód), (b) „Saját szobáim” kártya a főoldalon (`GET /api/rooms/mine`, 3 kártyás rács), (c) törlés (csak host) a listából
+5. **Valós idő:** WebSocket Gateway, élő szobaállapot, játékoslista; utána: a „Saját szobáim” listában a szoba tagjai és ki van online – asztali gépen egér fölé vitelre, mobilon hosszan nyomva
 6. **Kör-életciklus:** pörgetés, a három kör-mód, beküldés és zárolás
 7. **Ellenőrzés és pontozás:** normalizálás, cache, AI-validátor, háttér-ellenőrzés beküldéskor, host-felülbírálás, eredménytábla
 8. **Deploy:** Dockerfile-ok, Railway, env változók, migráció élesben, domainek és DNS
 
 ## MVP után
-Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”.
+Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnevezése.
+- **Videocset (Jitsi):** a játékosok a világ bármely pontjáról, egymástól távol is játszhatnak, ezért kell. A régi játékban Béla saját Jitsi szerverét használta (a gépén, `jitsi` mappa) – beépítés előtt átnézzük.
+- **Forgalomfigyelés a kitelepítés után:** látogatottság és használat folyamatos követése (ha lehet, Home Assistanton keresztül is).
+- **Támogatás:** ha a használat elég nagy, adományozási lehetőség fejlesztési támogatásként.
 
 ## Később (UI)
 - **Kártyarács (`card-grid`) további változatai**, amikor egy oldalon tényleg ennyi kártya lesz. A kártyák fix szélességűek, a sorok középre igazodnak:

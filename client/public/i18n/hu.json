@@ -40,8 +40,7 @@
   "room": {
     "title": "Szoba",
     "code": "Szobakód",
-    "inviteLink": "Meghívó link",
-    "copy": "Másolás",
+    "copy": "Link másolása",
     "players": "Játékosok",
     "host": "host",
     "leave": "Kilépés",

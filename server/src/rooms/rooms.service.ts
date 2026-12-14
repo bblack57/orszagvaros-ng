@@ -4,6 +4,7 @@ import { randomInt }              from 'node:crypto';
 import { Room, RoomStatus }       from '@/rooms/room.entity';
 import { RoomMember }             from '@/rooms/room-member.entity';
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { string } from 'joi';
 
 const CODE_LENGTH   = 6;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -16,10 +17,10 @@ export class RoomsService {
     @InjectRepository(RoomMember) private readonly membersRepo: Repository<RoomMember>,
   ) {}
 
-  async create(hostId: string): Promise<Room> {
+  async create(hostId: string, name?: string): Promise<Room> {
     return this.dataSource.transaction(async (manager) => {
       const code = await this.generateUniqueCode(manager.getRepository(Room));
-      const room = await manager.save(Room, { code, hostId });
+      const room = await manager.save(Room, { code, hostId, name: name || null });
       await manager.save(RoomMember, { roomId: room.id, userId: hostId });
       return room;
     });
@@ -60,6 +61,7 @@ export class RoomsService {
       code: room.code,
       status: room.status,
       hostId: room.hostId,
+      name: room.name,
       members: members.map((m) => ({ id: m.user.id, username: m.user.username })),
     };
   }
