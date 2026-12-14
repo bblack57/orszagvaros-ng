@@ -399,3 +399,24 @@
 **Visszajelzés Bélától:** a `/join` oldal feladatként túl nagy volt (új oldal + útvonal + belépés-ellenőrzés + hibák + kétfelhasználós próba, csak tippekkel). Ez nem az a tanulási mód, amiben megállapodtunk. → Holnap a `/join` oldalt **együtt, lépésenként** építjük; a lecke végi feladatok kicsik, és pontosan az előtte együtt megcsinált minta kis változatai.
 
 Folytatás: `/join/:code` oldal, Home „Csatlakozás” gomb, hibakódok a `hu.json`-ba, kétfelhasználós próba (privát ablak).
+
+---
+
+## Lecke 21 – Szobák a kliensen (2. rész, befejezés) (2026-12-14)
+
+**Új tanulási mód (megállapodás):** négy szint – (1) megmutatom, (2) megkérdezem, hogyan oldaná meg, és én választok, (3) ő javasol, választ és megoldja, (4) egyedül oldja meg. Minden feladatnál jelölöm a szintet; új fogalom mindig 1-es szinttel indul. A lecke eleje: rövid „Miért kell ez?”. Minden feladathoz számozott folyamat (1. … 2. …). **Egy üzenet = egy feladat.**
+
+**Amit csináltunk:**
+1. `npx ng g component pages/join`, útvonal `join/:code`. Kérdések: mit kell az `app.routes.ts`-be importálni (csak azokat az oldalakat, amelyekre útvonal mutat); mit jelent a `component` a parancsban (a generálandó elem típusa).
+2. `Join.ngOnInit`: ha nincs belépve → `/login`, különben `roomApi.join(code)` → lobby / hibaüzenet + „Vissza a főoldalra”.
+3. Hiba: a beillesztett `/join` link belépve is a `/login`-ra dobott → versenyhelyzet (`loadMe` aszinkron). Javítás: `loadMe()` Observable-t ad vissza (`tap`, `catchError` → `of(null)`), `provideAppInitializer(() => inject(Auth).loadMe())`, az `App` konstruktorából kikerült.
+4. Második felhasználó sima új ablakban → felülírta a cookie-t (Yoda lett „host”) → privát ablak kell. Próba: Béla (host) + Yoda ✓, `AAAAAA` → „Nincs ilyen szoba” ✓.
+5. Főoldal „Csatlakozás” (2-es szint, 5 lépéses folyamattal): `hu.json` `codePlaceholder`; `FormControl` (egymezős, `nonNullable`); `ReactiveFormsModule`; `joinRoom()` (`trim().toUpperCase()`, üresnél `return`, `navigateByUrl`). Javítások: a `loading.set(true)` törölve (nincs szerverhívás); fölösleges `else`/`return` ki.
+6. Elrendezés: a `d-flex` egy sorba nyomta a gombot és a mezőt, a gombszöveg kettétört. Döntés: fix szélességű kártyák saját `card-grid` osztállyal (CSS grid), 336px (tableten a `container` 696px-es belsejébe pont kifér kettő), 768px-től 2 oszlop. Kártyán belül `row g-2` + `col-12`. `input-group-sm`. A Bootstrap-példából hozott `aria-*` attribútumok javítva.
+7. A 3 és 4 kártyás rács-változat a `terv.md`-be került („Később (UI)”).
+
+**Visszajelzés Bélától:**
+- Ne írjak egyszerre több (4) feladatot – egyet, és várjak.
+- Ne azt írjam, hogy „rossz helyen van”, hanem pontosan mit tegyen („töröld, mert …”).
+- Ne nevezzek ismert mintának olyat, ami új (a `FormControl` nem volt a login oldalon).
+- Flex helyett grid / row + col; a kártyák legyenek fix szélességűek, ne nyúljanak a képernyővel.

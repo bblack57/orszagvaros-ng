@@ -5,3 +5,16 @@
   $danger: #ff2c66,   // rgb(255, 44, 102)
   $warning: #f3d51d,  // rgb(243, 213, 29)
 );
+
+.card-grid {
+  display: grid;
+  grid-template-columns: 336px;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .card-grid {
+    grid-template-columns: repeat(2, 336px);
+  }
+}

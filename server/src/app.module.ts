@@ -1,4 +1,4 @@
-//  src/app.module.ts
+//  src/app.module.ts masik@pelda.hu teszt@pelda.hu
 import { TypeOrmModule }                from '@nestjs/typeorm';
 import { AppService }                   from '@/app.service';
 import { ConfigModule, ConfigService }  from '@nestjs/config';

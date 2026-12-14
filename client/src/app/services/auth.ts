@@ -1,5 +1,5 @@
-import { tap }        from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { catchError, of, tap }  from 'rxjs';
+import { HttpClient }           from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 export interface CurrentUser {
@@ -16,10 +16,13 @@ export class Auth {
   readonly isLoggedIn = computed(() => this.user() !== null);
 
   loadMe() {
-    this.http.get<CurrentUser>('/api/auth/me').subscribe({
-      next: (user) => this.user.set(user),
-      error: () => this.user.set(null),
-    });
+    return this.http.get<CurrentUser>('/api/auth/me').pipe(
+      tap((user) => this.user.set(user)),
+      catchError(() => {
+        this.user.set(null);
+        return of(null);
+      }),
+    );
   }
 
   requestOtp(email: string) {

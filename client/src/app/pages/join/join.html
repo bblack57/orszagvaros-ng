@@ -1,0 +1,6 @@
+@if (errorCode(); as code) {
+  <div class="alert alert-danger">{{ 'errors.' + code | translate }}</div>
+  <a class="btn btn-outline-primary btn-sm" routerLink="/">{{ 'join.backHome' | translate }}</a>
+} @else {
+  <p class="text-body-secondary">{{ 'join.joining' | translate }}</p>
+}

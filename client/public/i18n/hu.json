@@ -31,7 +31,11 @@
     "OTP_EXPIRED": "A kód lejárt. Kérj új kódot.", 
     "OTP_TOO_MANY_ATTEMPTS": "Túl sok hibás próbálkozás. Kérj új kódot.",
     "AUTH_REQUIRED": "A folytatáshoz jelentkezz be.",
-    "USERNAME_TAKEN": "Ez a felhasználónév már foglalt."
+    "USERNAME_TAKEN": "Ez a felhasználónév már foglalt.",
+    "ROOM_NOT_FOUND": "Nincs ilyen szoba. Ellenőrizd a kódot.",
+    "ROOM_NOT_JOINABLE": "Ebben a szobában már elindult a játék, nem lehet csatlakozni.",
+    "ROOM_FORBIDDEN": "Ennek a szobának nem vagy tagja.",
+    "HOST_CANNOT_LEAVE": "A szoba létrehozója nem léphet ki a szobából."
   },
   "room": {
     "title": "Szoba",
@@ -44,6 +48,10 @@
     "loading": "Betöltés…",
     "copied": "Másolva!"
   },
+  "join": {
+    "joining": "Csatlakozás a szobához…",
+    "backHome": "Vissza a főoldalra"
+  },
   "home": {
     "title": "Üdv az Ország-város játékban!",
     "subtitle": "Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz a barátaiddal.",
@@ -52,7 +60,8 @@
         "title": "Játék",
         "text": "Hozz létre egy játékszobát, és hívd meg a barátaidat egy linkkel, vagy csatlakozz egy meglévő szobához a kódjával.",
         "create": "Szoba létrehozása",
-        "join": "Csatlakozás"
+        "join": "Csatlakozás",
+        "codePlaceholder": "Szoba kódja"
       },
       "rules": {
         "title": "Szabályok",

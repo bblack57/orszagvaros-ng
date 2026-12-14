@@ -61,3 +61,8 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 
 ## MVP után
 Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”.
+
+## Később (UI)
+- **Kártyarács (`card-grid`) további változatai**, amikor egy oldalon tényleg ennyi kártya lesz. A kártyák fix szélességűek, a sorok középre igazodnak:
+  - **3 kártya:** telefonon 1 oszlop, nagy képernyőn 3; 2 oszlopnál a 3. kártya alul, középen.
+  - **4 kártya:** 1 → 2 → 4 oszlop; 3 oszlop kimarad, így közepes méreten 2-2.

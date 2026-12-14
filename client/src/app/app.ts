@@ -12,8 +12,6 @@ import { Footer }             from '@/app/components/footer/footer';
 })
 
 export class App {
-  constructor() {
-    inject(Auth).loadMe();
-  }
+
 
 }
