@@ -8,9 +8,23 @@
       <p class="card-text flex-grow-1">{{ 'home.cards.play.text' | translate }}</p>
       <div class="row g-2">
         <div class="col-12">
-          <button type="button" class="btn btn-primary btn-sm" (click)="createRoom()" [disabled]="loading()">
-            {{ 'home.cards.play.create' | translate }}
-          </button>
+          <div class="input-group input-group-sm">
+            <input 
+              type="text" 
+              maxlength="40"
+              class="form-control" 
+              [formControl]="roomName"
+              [attr.aria-label]="'home.cards.play.namePlaceholder' | translate" 
+              placeholder="{{'home.cards.play.namePlaceholder' | translate}}" 
+            >
+            <button 
+              type="button" 
+              (click)="createRoom()"
+              [disabled]="loading()"
+              class="btn btn-primary btn-sm" 
+            >{{ 'home.cards.play.create' | translate }}
+            </button>  
+          </div>
         </div>
         <div class="col-12">
           <div class="input-group input-group-sm">
@@ -27,7 +41,7 @@
               [disabled]="!joinCode.value"
               class="btn btn-outline-primary btn-sm" 
             >{{ 'home.cards.play.join' | translate }}
-            </button>
+            </button>  
           </div>
         </div>
       </div>

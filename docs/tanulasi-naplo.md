@@ -441,3 +441,18 @@ Folytatás: `/join/:code` oldal, Home „Csatlakozás” gomb, hibakódok a `hu.
 **Megállapodás Bélával:** minden új rész előtt átbeszéljük a tervet: mit csinálunk, mely fájlok változnak és miért, milyen sorrendben, mit és honnan kell importálni (és mit miért nem). Csak utána kódolunk, lépésenként; Béla többet fog kérdezni.
 
 Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `home.html` (névmező), `room.html` (cím: név vagy kód, alatta a kód).
+
+---
+
+## Lecke 22 – Szobanév (2. rész, befejezés) + Bootswatch téma (2026-12-15)
+
+**Amit csináltunk:**
+1. Bootswatch Spacelab téma: a letöltött `bootstrap.min.css` v6 alfa + kész, teljes Bootstrap volt (duplikáció) → helyette `npm install bootswatch@5.3`, `styles.scss`: `variables` → `bootstrap` → `bootswatch` (`@import`, mert a téma változófájlja nem adható át `@use … with`-tel). Saját színek kivéve.
+2. Hiba: `Could not resolve ".../spacelab||file:https://fonts.googleapis.com..."` → `$web-font-path: false;` az importok elé (`!default` felülírása; Google Fonts ki).
+3. `@import` figyelmeztetések elnémítva: `angular.json` → `stylePreprocessorOptions.sass.silenceDeprecations: ["import"]`; `ng serve` újraindítás.
+4. `RoomApi`: `RoomSummary.name: string | null`; `create(name?: string)` → `{ name }`. Kérdés: miért áthúzott a `name`? → paraméter nélkül a globális, elavult `window.name`. Pontosítás: a `RoomApi` is osztály, de a `name` paraméter, nem mező.
+5. Szerver: a `join` válasza is visszaadja a `name`-et (a kliens típusa ezt ígéri).
+6. `hu.json`: `home.cards.play.namePlaceholder`; `home.ts`: `roomName` `FormControl`, `create(this.roomName.value)`. Hibák: elsőre üres `create()` és `['/room', room.code, room.name]` (rossz URL).
+7. `home.html`: egy gomb – a „Szoba létrehozása” a névmező mellé költözött (`btn-primary`, `maxlength="40"`). Béla kérdése: kell-e külön gomb → nem. Béla: ő a szobán belül adta volna meg → ez az átnevezés lesz, később.
+8. `room.html`: `h1`: `r.name ?? ('room.title' | translate)`, alatta halványan a kód. Kérdés: miért `h1` aloldalon? → oldalanként egy `h1` (SPA-ban minden útvonal egy oldal).
+9. Próba: névvel létrehozott szoba → lobby, név a címben; pgAdmin: a név a kódhoz tartozik ✓.

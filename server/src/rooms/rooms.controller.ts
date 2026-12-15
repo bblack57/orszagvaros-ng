@@ -18,7 +18,7 @@ export class RoomsController {
   @HttpCode(200)
   async join(@CurrentUserId() userId: string, @Body() dto: JoinRoomDto) {
     const room = await this.roomsService.join(dto.code, userId);
-    return { id: room.id, code: room.code, status: room.status };
+    return { id: room.id, code: room.code, name: room.name, status: room.status };
   }
 
   @Get(':code')

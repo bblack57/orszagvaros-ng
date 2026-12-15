@@ -6,6 +6,7 @@ export type RoomStatus = 'lobby' | 'playing' | 'finished';
 export interface RoomSummary {
   id: string;
   code: string;
+  name: string | null;
   status: RoomStatus;
 }
 
@@ -23,8 +24,8 @@ export interface RoomDetails extends RoomSummary {
 export class RoomApi {
   private readonly http = inject(HttpClient);
 
-  create() {
-    return this.http.post<RoomSummary>('/api/rooms', {});
+  create(name?: string) {
+    return this.http.post<RoomSummary>('/api/rooms', { name }) ;
   }
 
   join(code: string) {

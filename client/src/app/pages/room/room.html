@@ -1,8 +1,9 @@
 @if (room(); as r) {
-  <h1 class="mb-3">{{ 'room.title' | translate }}: {{ r.code }}</h1>
+  <h1 class="mb-1">{{ r.name ?? ('room.title' | translate) }}</h1>
+  <p class="text-body-secondary mb-3">{{ 'room.code' | translate }}: {{ r.code }}</p>
 
   @if (isHost()) {
-    <button type="button" class="btn btn-outline-primary btn-sm mb-3" (click)="copyLink()">
+    <button type="button" class="btn btn-outline-primary btn-sm mb-3 rounded-pill" (click)="copyLink()">
       {{ (copied() ? 'room.copied' : 'room.copy') | translate }}
     </button>
   }

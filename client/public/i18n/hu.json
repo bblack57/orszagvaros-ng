@@ -60,7 +60,8 @@
         "text": "Hozz létre egy játékszobát, és hívd meg a barátaidat egy linkkel, vagy csatlakozz egy meglévő szobához a kódjával.",
         "create": "Szoba létrehozása",
         "join": "Csatlakozás",
-        "codePlaceholder": "Szoba kódja"
+        "codePlaceholder": "Szoba kódja",
+        "namePlaceholder": "Szoba neve (nem kötelező)"
       },
       "rules": {
         "title": "Szabályok",

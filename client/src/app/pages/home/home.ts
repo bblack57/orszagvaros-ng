@@ -17,6 +17,7 @@ export class Home {
 
   protected readonly loading  = signal(false);
   protected readonly joinCode = new FormControl('', { nonNullable: true });
+  protected readonly roomName = new FormControl('', { nonNullable: true });
 
   protected createRoom() {
     if (!this.auth.isLoggedIn()) {
@@ -24,7 +25,7 @@ export class Home {
       return;
     }
     this.loading.set(true);
-    this.roomApi.create().subscribe({
+    this.roomApi.create(this.roomName.value).subscribe({
       next: (room) => this.router.navigate(['/room', room.code]),
       error: () => this.loading.set(false),
     });
