@@ -1,15 +1,35 @@
-<nav class="navbar bg-primary" data-bs-theme="dark">
+<nav class="navbar navbar-expand bg-primary" data-bs-theme="dark">
   <div class="container">
     <a class="navbar-brand" routerLink="/">{{ 'app.title' | translate }}</a>
-      <div class="d-flex align-items-center gap-2">
+      <ul class="nav justify-content-center">
+        <li class="nav-item">
+          <a 
+            class="nav-link" 
+            routerLink="/" 
+            routerLinkActive="active" 
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            {{ 'nav.home' | translate }}
+          </a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav">
         @if (auth.user(); as user) {
-          <span class="navbar-text">{{ user.username ?? user.email }}</span>
-          <button type="button" class="btn btn-outline-light btn-sm" (click)="auth.logout()">
-            {{ 'auth.logout' | translate }}
-          </button>
+          <li class="nav-item" ngbDropdown placement="bottom-end">
+            <button type="button" class="nav-link" ngbDropdownToggle>
+              {{ 'nav.greeting' | translate: { username: user.username ?? user.email } }}
+            </button>
+            <div ngbDropdownMenu class="dropdown-menu-end" data-bs-theme="light">
+              <button type="button" ngbDropdownItem (click)="auth.logout()">
+                {{ 'auth.logout' | translate }}
+              </button>
+            </div>
+          </li>
         } @else {
           <a class="btn btn-outline-light btn-sm" routerLink="/login">{{ 'auth.login' | translate }}</a>
         }
-    </div>    
+      </ul>
   </div>
 </nav>

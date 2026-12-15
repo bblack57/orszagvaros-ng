@@ -456,3 +456,21 @@ Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `h
 7. `home.html`: egy gomb – a „Szoba létrehozása” a névmező mellé költözött (`btn-primary`, `maxlength="40"`). Béla kérdése: kell-e külön gomb → nem. Béla: ő a szobán belül adta volna meg → ez az átnevezés lesz, később.
 8. `room.html`: `h1`: `r.name ?? ('room.title' | translate)`, alatta halványan a kód. Kérdés: miért `h1` aloldalon? → oldalanként egy `h1` (SPA-ban minden útvonal egy oldal).
 9. Próba: névvel létrehozott szoba → lobby, név a címben; pgAdmin: a név a kódhoz tartozik ✓.
+
+---
+
+## Lecke 23 – Navbar és „Szobáim” kártya (2026-12-15)
+
+**Amit csináltunk:**
+1. Navbar „Főoldal” link (Béla kérése): hibák – `href="#"` → `routerLink="/"`; `active` mindig rajta → `routerLinkActive` + `exact: true` + `ariaCurrentWhenActive="page"` (pontosítás: az `aria-current`-et nem teszi rá magától).
+2. Felhasználói lenyíló menü: `data-bs-toggle` (Bootstrap JS, nincs betöltve) → ng-bootstrap `ngbDropdown` (4 direktíva), `navbar-expand`. Kilógott jobbra → navbarban nincs pozicionálás, `dropdown-menu-end`. Béla `overflow: hidden`-t javasolt → nem: eltakarja a hibát. Fekete menü → `data-bs-theme` öröklődik → `light`; felső sáv → két egymásba ágyazott `ngbDropdownMenu`. A kisebb menüpont és az info szín későbbre.
+3. `nav.greeting`: `"Szia, {{username}}!"` (vessző a megszólítás előtt), `translate: { username: ... }`.
+4. Terv: a lista mindazokat a szobákat mutatja, ahol tag vagy. Szín: host → `primary`, többi → `secondary`; WebSocket után: játszanak benne → `success`, nem → `warning` (egy helyen: `roomColor`).
+5. Szerver: `findForMember(userId)` – elsőre a `getForMember` sorai maradtak (`roomsRepo`, `room.id`, `user`) → `membersRepo`, `where: { userId }`, `relations: { room: true }`, `DESC`, `map`. `@Get('mine')` a `:code` elé; metódusnév `mine` (kérdés: mi a különbség a `@Get('mine')` és a `mine()` között). `create`/`join` válaszában `hostId`. curl ✓ (9 szoba).
+6. Kliens `room-api.ts`: `hostId` → `RoomSummary`; `mine()` – elsőre `post` + `hostId` paraméter → GET, paraméter nélkül (a szerver a cookie-ból tudja; különben bárki lekérhetné más szobáit), `RoomSummary[]`; a `get` második paramétere nem törzs.
+7. `styles.scss`: `card-grid-3` (768px: 3. kártya középen, 1200px: 3 oszlop).
+8. `hu.json`: `home.cards.myRooms` – elsőre legfelső szintre került, majd a példa `"..."` értékei szó szerint; végül a régi blokk is bent maradt → javítva.
+9. `home.ts`: `implements OnInit` (Béla kérdése: új osztály kell? → nem); `ngOnInit` nem lehet `protected`; kérdések: mi az `ngOnInit`, mi az Observable; `myRooms` signal hiányzott; `roomColor` – elsőre `room.id === room.hostId`.
+10. `home.html`: 3. kártya (három állapot, `@for … track`, `list-group-item-{{ roomColor(r) }}`, `[routerLink]`), `auth` → `protected`.
+11. Béla kérése: fix kártyamagasság, görgethető lista → `grid-auto-rows: 1fr` + `.card-scroll` (`flex: 1 1 0; min-height: 0; overflow-y: auto`); a HTML-rész nélkül a „Játék” kártya nyúlt meg.
+12. Próba: Béla és Yoda (privát ablak), mobil és tablet nézet ✓; a szobanévre kattintva a lobbyba visz.

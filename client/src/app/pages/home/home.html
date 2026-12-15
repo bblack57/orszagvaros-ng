@@ -1,7 +1,7 @@
 <h1 class="mb-2">{{ 'home.title' | translate }}</h1>
 <p class="lead text-body-secondary mb-4">{{ 'home.subtitle' | translate }}</p>
 
-<div class="card-grid">
+<div class="card-grid card-grid-3">
   <div class="card h-100">
     <div class="card-body d-flex flex-column">
       <h2 class="card-title h5">{{ 'home.cards.play.title' | translate }}</h2>
@@ -47,6 +47,27 @@
       </div>
     </div>
   </div>
+
+  <div class="card h-100">
+    <div class="card-body card-body d-flex flex-column">
+      <h2 class="card-title h5">{{ 'home.cards.myRooms.title' | translate }}</h2>
+      @if (!auth.isLoggedIn()) {
+        <p class="card-text">{{ 'home.cards.myRooms.loginHint' | translate }}</p>
+      } @else if (myRooms().length === 0) {
+        <p class="card-text">{{ 'home.cards.myRooms.empty' | translate }}</p>
+      } @else {
+        <div class="list-group card-scroll">
+          @for (r of myRooms(); track r.id) {
+            <a
+              class="list-group-item list-group-item-action list-group-item-{{ roomColor(r) }}"
+              [routerLink]="['/room', r.code]"
+            >{{ r.name ?? r.code }}</a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
   <div class="card h-100">
     <div class="card-body d-flex flex-column">
       <h2 class="card-title h5">{{ 'home.cards.rules.title' | translate }}</h2>
@@ -56,4 +77,6 @@
       </div>
     </div>
   </div>
+
+
 </div>

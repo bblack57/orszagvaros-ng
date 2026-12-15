@@ -66,6 +66,22 @@ export class RoomsService {
     };
   }
 
+  async findForMember(userId: string) {
+    const memberships = await this.membersRepo.find({
+      where: { userId },
+      relations: { room: true },
+      order: { joinedAt: 'DESC' },
+    });
+
+    return memberships.map((m) => ({
+      id: m.room.id,
+      code: m.room.code,
+      name: m.room.name,
+      status: m.room.status,
+      hostId: m.room.hostId,
+    }));
+  }
+
   async leave(code: string, userId: string): Promise<void> {
     const room = await this.roomsRepo.findOneBy({ code });
     if (!room) 

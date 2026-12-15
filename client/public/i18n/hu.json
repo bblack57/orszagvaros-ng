@@ -67,6 +67,11 @@
         "title": "Szabályok",
         "text": "Hogyan zajlik egy kör, mi számít jó válasznak, és hogyan jön ki a pontszám.",
         "open": "Megnyitás"
+      },
+      "myRooms": {
+        "title": "Szobáim",
+        "empty": "Még nincs szobád. Hozz létre egyet, vagy csatlakozz egyhez!",
+        "loginHint": "Lépj be, hogy lásd a szobáidat."
       }
     }
   },
@@ -97,6 +102,10 @@
   "notFound": {
     "title": "A keresett oldal nem található.",
     "subtitle": "Visszatérés a főoldalra."
+  },
+  "nav": {
+    "home": "Főoldal",
+    "greeting":"Szia {{username}}"
   },
   "footer": { "copyright": "© {{year}} Ország-város" }
 }

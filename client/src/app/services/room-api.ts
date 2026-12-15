@@ -6,6 +6,7 @@ export type RoomStatus = 'lobby' | 'playing' | 'finished';
 export interface RoomSummary {
   id: string;
   code: string;
+  hostId: string;
   name: string | null;
   status: RoomStatus;
 }
@@ -16,7 +17,6 @@ export interface RoomMember {
 }
 
 export interface RoomDetails extends RoomSummary {
-  hostId: string;
   members: RoomMember[];
 }
 
@@ -30,6 +30,10 @@ export class RoomApi {
 
   join(code: string) {
     return this.http.post<RoomSummary>('/api/rooms/join', { code });
+  }
+
+  mine() {
+    return this.http.get<RoomSummary[]>('/api/rooms/mine');
   }
 
   get(code: string) {

@@ -11,14 +11,19 @@ export class RoomsController {
   @Post()
   async create(@CurrentUserId() userId: string, @Body() dto: CreateRoomDto) {
     const room = await this.roomsService.create(userId, dto.name);
-    return { id: room.id, code: room.code, name: room.name, status: room.status };
+    return { id: room.id, code: room.code, name: room.name, status: room.status, hostId: room.hostId };
   }
 
   @Post('join')
   @HttpCode(200)
   async join(@CurrentUserId() userId: string, @Body() dto: JoinRoomDto) {
     const room = await this.roomsService.join(dto.code, userId);
-    return { id: room.id, code: room.code, name: room.name, status: room.status };
+    return { id: room.id, code: room.code, name: room.name, status: room.status, hostId: room.hostId };
+  }
+
+  @Get('mine')
+  mine(@CurrentUserId() userId: string) {
+    return this.roomsService.findForMember(userId);
   }
 
   @Get(':code')
