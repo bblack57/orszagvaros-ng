@@ -44,4 +44,8 @@ export class RoomApi {
     return this.http.post<void>(`/api/rooms/${code}/leave`, {});
   }
 
+  remove(code: string) {
+    return this.http.delete<void>(`/api/rooms/${code}`);
+  }
+
 }

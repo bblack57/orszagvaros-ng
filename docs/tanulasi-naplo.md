@@ -474,3 +474,13 @@ Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `h
 10. `home.html`: 3. kártya (három állapot, `@for … track`, `list-group-item-{{ roomColor(r) }}`, `[routerLink]`), `auth` → `protected`.
 11. Béla kérése: fix kártyamagasság, görgethető lista → `grid-auto-rows: 1fr` + `.card-scroll` (`flex: 1 1 0; min-height: 0; overflow-y: auto`); a HTML-rész nélkül a „Játék” kártya nyúlt meg.
 12. Próba: Béla és Yoda (privát ablak), mobil és tablet nézet ✓; a szobanévre kattintva a lobbyba visz.
+
+---
+
+## Lecke 24 – Játékoslista a lobbyban, szoba törlése (2026-12-15)
+
+**Amit csináltunk:**
+1. Béla ötlete: játékosok vízszintes `list-group`-ban, host `success`, többiek `info`. Figyelmeztetés: a `list-group-horizontal` nem tör sort → reszponzív változat (`-sm`). Átnézés: `style="border: none"` → `border-0`; `<p class="h6">` → `<h2 class="h6">` (fejezetcím). A „host” felirat a név alatt (`small lh-1`) nem az volt, amit Béla elképzelt → egyelőre kikommentelve, nyitott kérdés.
+2. Törlés – Béla javaslata: (a) kuka ikon a „Szobáim” listában megerősítéssel, (b) host törlés gombja a lobbyban. Döntés: előbb a lobby (egyszerűbb; a lista ikonkészletet és a link-kattintás kezelését igényli). Megerősítés `confirm()` helyett Bootstrap alerttel, két gombbal (Béla ötlete) → nem kell `TranslateService`. A Bootstrap-példa SVG ikonja nálunk nincs meg → ikon nélkül.
+3. Szerver `remove`: elsőre `===` (a `leave`-ből másolva) → `!==`; hiányzó `await`; `Promise<void>` (kérdés: mit ad vissza → semmit, csak „kész”). Controller `@Delete(':code')` + `204`. curl: `403` / `204` / `404` ✓.
+4. Kliens: `RoomApi.remove` (elsőre `delete` név + `, {}`); `confirmingDelete` signal (elsőre `confirm` névvel és `RoomDetails | false` típussal); `remove()`; `room.html` alert; `hu.json` szövegek. Próba: Mégse / Törlés → eltűnik a „Szobáim” listából ✓.

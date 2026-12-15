@@ -103,4 +103,15 @@ export class RoomsService {
     throw new Error('Could not generate unique room code');
   }
 
+  async remove(code: string, userId: string): Promise<void> {
+    const room = await this.roomsRepo.findOneBy({ code });
+    if (!room) 
+      throw new NotFoundException({ code: 'ROOM_NOT_FOUND' });
+
+    if (room.hostId !== userId)
+      throw new ForbiddenException({ code: 'ROOM_HOST_ONLY' });
+
+    await this.roomsRepo.delete({ id: room.id });
+  }
+
 }

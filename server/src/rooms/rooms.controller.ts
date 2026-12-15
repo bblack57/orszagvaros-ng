@@ -2,7 +2,7 @@ import { RoomsService }     from '@/rooms/rooms.service';
 import { JoinRoomDto }      from '@/rooms/dto/join-room.dto';
 import { CreateRoomDto }    from '@/rooms/dto/create-room.dto'
 import { CurrentUserId }    from '@/auth/current-user-id.decorator';
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 
 @Controller('rooms')
 export class RoomsController {
@@ -35,6 +35,12 @@ export class RoomsController {
   @HttpCode(204)
   async leave(@CurrentUserId() userId: string, @Param('code') code: string): Promise<void> {
     await this.roomsService.leave(code.toUpperCase(), userId);
+  }
+
+  @Delete(':code')
+  @HttpCode(204)
+  async remove(@CurrentUserId() userId: string, @Param('code') code: string): Promise<void> {
+    await this.roomsService.remove(code.toUpperCase(), userId);
   }
 
 }

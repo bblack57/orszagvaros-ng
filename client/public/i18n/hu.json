@@ -35,7 +35,8 @@
     "ROOM_NOT_FOUND": "Nincs ilyen szoba. Ellenőrizd a kódot.",
     "ROOM_NOT_JOINABLE": "Ebben a szobában már elindult a játék, nem lehet csatlakozni.",
     "ROOM_FORBIDDEN": "Ennek a szobának nem vagy tagja.",
-    "HOST_CANNOT_LEAVE": "A szoba létrehozója nem léphet ki a szobából."
+    "HOST_CANNOT_LEAVE": "A szoba létrehozója nem léphet ki a szobából.",
+    "ROOM_HOST_ONLY": "Csak a host törölheti a szobát."
   },
   "room": {
     "title": "Szoba",
@@ -45,7 +46,11 @@
     "host": "host",
     "leave": "Kilépés",
     "loading": "Betöltés…",
-    "copied": "Másolva!"
+    "copied": "Másolva!",
+    "delete": "Szoba törlése",
+    "deleteConfirm": "Biztosan törlöd a szobát? Ez nem vonható vissza.",
+    "cancel": "Mégse",
+    "deleteYes": "Törlés"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",

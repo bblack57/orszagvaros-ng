@@ -18,11 +18,12 @@ export class Room implements OnInit {
 
   readonly code = input.required<string>();
   
-  protected readonly copied     = signal(false);
-  protected readonly errorCode  = signal<string | null>(null);
-  protected readonly room       = signal<RoomDetails | null>(null);
-  protected readonly inviteLink = computed(() => `${location.origin}/join/${this.code()}`);
-  protected readonly isHost     = computed(() => this.room()?.hostId === this.auth.user()?.id);
+  protected readonly copied           = signal(false);
+  protected readonly confirmingDelete = signal(false);
+  protected readonly errorCode        = signal<string | null>(null);
+  protected readonly room             = signal<RoomDetails | null>(null);
+  protected readonly inviteLink       = computed(() => `${location.origin}/join/${this.code()}`);
+  protected readonly isHost           = computed(() => this.room()?.hostId === this.auth.user()?.id);
   
   protected async copyLink() {
     await navigator.clipboard.writeText(this.inviteLink());
@@ -32,6 +33,13 @@ export class Room implements OnInit {
 
   protected leave() {
     this.roomApi.leave(this.code()).subscribe({
+      next: () => this.router.navigateByUrl('/'),
+      error: (err: HttpErrorResponse) => this.errorCode.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+  
+  protected remove() {
+    this.roomApi.remove(this.code()).subscribe({
       next: () => this.router.navigateByUrl('/'),
       error: (err: HttpErrorResponse) => this.errorCode.set(err.error?.code ?? 'INTERNAL_ERROR'),
     });
