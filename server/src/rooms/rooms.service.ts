@@ -42,9 +42,9 @@ export class RoomsService {
     return room;
   }
 
-  async getForMember(code: string, userId: string) {
+  async getDetails(code: string) {
     const room = await this.roomsRepo.findOneBy({ code });
-    if (!room) 
+    if (!room)
       throw new NotFoundException({ code: 'ROOM_NOT_FOUND' });
 
     const members = await this.membersRepo.find({
@@ -53,17 +53,23 @@ export class RoomsService {
       order: { joinedAt: 'ASC' },
     });
 
-    if (!members.some((m) => m.userId === userId)) 
-      throw new ForbiddenException({ code: 'ROOM_FORBIDDEN' });
-
     return {
       id: room.id,
       code: room.code,
+      name: room.name,
       status: room.status,
       hostId: room.hostId,
-      name: room.name,
       members: members.map((m) => ({ id: m.user.id, username: m.user.username })),
     };
+  }
+
+  async getForMember(code: string, userId: string) {
+    const details = await this.getDetails(code);
+
+    if (!details.members.some((m) => m.id === userId))
+      throw new ForbiddenException({ code: 'ROOM_FORBIDDEN' });
+
+    return details;
   }
 
   async findForMember(userId: string) {

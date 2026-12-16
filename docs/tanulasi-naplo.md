@@ -514,3 +514,16 @@ Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `h
 3. `Realtime`: `emit`, `on<T>` (leiratkozó függvényt ad vissza).
 4. `room.ts`: `OnDestroy`; `unsubscribe` mező; `ngOnInit`: előbb feliratkozás, aztán `room:enter`; a REST-es `get` marad; `ngOnDestroy`: `room:leave` + leiratkozás.
 5. Próba: Yoda csatlakozik → Béla lobbyjában frissítés nélkül, azonnal megjelenik ✓
+
+---
+
+## Lecke 27 – WebSocket (3. rész): kilépés és törlés élőben (2026-12-16)
+
+**Amit csináltunk:**
+1. `RoomsService`: `getForMember` kettéválasztva → `getDetails(code)` (betöltés, jogosultság nélkül – csak belső használatra) + `getForMember` (tagság-ellenőrzés). Béla: hasonlót csinált már a saját kódjában; a `getDetails` máshol is újrahasználható.
+2. Gateway: `notifyUpdated(code)` (`getDetails` → `room:updated`), `notifyDeleted(code)` (`room:deleted`, adat nélkül – a szoba már törölve). Kérdés: kell-e a `getDetails` → csak a `notifyUpdated`-ben.
+3. Controller: `RoomsGateway` a konstruktorban; `join`/`leave` után `notifyUpdated`, `remove` után `notifyDeleted`. Hiba: a `leave`-ben előbb értesített, utána léptetett ki (a régi lista ment volna ki) → sorrend csere.
+4. Kliens `room.ts`: `unsubscribers` tömb, `room:deleted` → főoldal, `ngOnDestroy`: `forEach((off) => off())`.
+5. Próba: kilépés és törlés élőben ✓
+
+**Megállapodás:** a hiányzó `;` miatt nem szólok; ha látom, magam pótolom a fájlban, és haladunk tovább.

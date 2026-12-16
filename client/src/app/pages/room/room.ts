@@ -14,6 +14,7 @@ import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@
 })
 export class Room implements OnInit, OnDestroy {
   private unsubscribe?: () => void;
+  private readonly unsubscribers: (() => void)[] = [];
   private readonly auth     = inject(Auth);
   private readonly router   = inject(Router);
   private readonly roomApi  = inject(RoomApi);
@@ -50,7 +51,10 @@ export class Room implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.realtime.connect();
-    this.unsubscribe = this.realtime.on<RoomDetails>('room:updated', (room) => this.room.set(room));
+    this.unsubscribers.push(
+      this.realtime.on<RoomDetails>('room:updated', (room) => this.room.set(room)),
+      this.realtime.on('room:deleted', () => this.router.navigateByUrl('/')),
+    );
     this.realtime.emit('room:enter', this.code());
     this.roomApi.get(this.code()).subscribe({
       next: (room) => this.room.set(room),
@@ -60,8 +64,7 @@ export class Room implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.realtime.emit('room:leave', this.code());
-    this.unsubscribe?.();
+    this.unsubscribers.forEach((off) => off());
   }
 
 }
-/* U7DYMT */

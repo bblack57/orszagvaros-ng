@@ -55,4 +55,13 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     await client.leave(code.toUpperCase());
   }
 
+  async notifyUpdated(code: string) {
+    const room = await this.roomsService.getDetails(code);
+    this.server.to(room.code).emit('room:updated', room);
+  }
+
+  notifyDeleted(code: string) {
+    this.server.to(code).emit('room:deleted');
+  }
+
 }
