@@ -57,6 +57,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 5. **Valós idő:** WebSocket Gateway, hitelesítés, élő játékoslista, kilépés/törlés élőben, online állapot a lobbyban ✓ (Lecke 25–28). Később: a „Szobáim” aktivitás-színei (success: játszanak = `playing`, warning: nem) – a 6. fázis után; a listában a tagok és ki van online – asztali gépen egér fölé vitelre, mobilon hosszan nyomva
 6. **Kör-életciklus:** pörgetés, a három kör-mód, beküldés és zárolás
 7. **Ellenőrzés és pontozás:** normalizálás, cache, AI-validátor, háttér-ellenőrzés beküldéskor, host-felülbírálás, eredménytábla
+7½. **Közös csomag (`shared/`, npm workspaces) – a deploy előtt:** a kliens és a szerver közös típusai és listái egy helyen (kör- és szobaállapotok, a válaszok formája, kategóriák, betűk). Addig a kliensen minden duplikált típus fölött megjegyzés: `// egyezzen: server/…`.
 8. **Deploy:** Dockerfile-ok, Railway, env változók, migráció élesben, domainek és DNS
 
 ## A kör szabályai (döntések, 2026-12-16)

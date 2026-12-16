@@ -2,10 +2,11 @@
 import { Router }               from '@angular/router';
 import { TranslatePipe }        from '@ngx-translate/core';
 import { HttpErrorResponse }    from '@angular/common/http';
+import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Auth }                 from '@/app/services/auth';
 import { Realtime }             from '@/app/services/realtime';
 import { RoomApi, RoomDetails } from '@/app/services/room-api';
-import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Round, RoundApi }      from '@/app/services/round-api';
 
 @Component({
   selector: 'app-room',
@@ -13,21 +14,41 @@ import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@
   templateUrl: './room.html',
 })
 export class Room implements OnInit, OnDestroy {
-  private unsubscribe?: () => void;
   private readonly unsubscribers: (() => void)[] = [];
   private readonly auth     = inject(Auth);
   private readonly router   = inject(Router);
   private readonly roomApi  = inject(RoomApi);
   private readonly realtime = inject(Realtime);
+  private readonly roundApi = inject(RoundApi);
 
   readonly code = input.required<string>();
   
   protected readonly copied           = signal(false);
   protected readonly confirmingDelete = signal(false);
+  protected readonly round            = signal<Round | null>(null);
   protected readonly errorCode        = signal<string | null>(null);
+  protected readonly actionError      = signal<string | null>(null);
   protected readonly room             = signal<RoomDetails | null>(null);
   protected readonly inviteLink       = computed(() => `${location.origin}/join/${this.code()}`);
   protected readonly isHost           = computed(() => this.room()?.hostId === this.auth.user()?.id);
+  protected readonly myId             = computed(() => this.auth.user()?.id);
+
+  protected readonly nextSpinnerId = computed(() => {
+    const room = this.room();
+    if (!room?.onlineIds) return null;
+
+    const ids   = room.members.map((m) => m.id);
+    const last  = this.round();
+    const start = last ? ids.indexOf(last.spinnerId) + 1 : 0;
+
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[(start + i) % ids.length];
+      if (room.onlineIds.includes(id)) return id;
+    }
+    return null;
+  });
+
+  protected readonly isMyTurn = computed(() => this.nextSpinnerId() === this.auth.user()?.id);
   
   protected async copyLink() {
     await navigator.clipboard.writeText(this.inviteLink());
@@ -49,17 +70,38 @@ export class Room implements OnInit, OnDestroy {
     });
   }
 
+  protected spin() {
+    this.actionError.set(null);
+    this.roundApi.spin(this.code()).subscribe({
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
+  protected stop() {
+    this.actionError.set(null);
+    this.roundApi.stop(this.code()).subscribe({
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
   ngOnInit() {
     this.realtime.connect();
     this.unsubscribers.push(
       this.realtime.on<RoomDetails>('room:updated', (room) => this.room.set(room)),
       this.realtime.on('room:deleted', () => this.router.navigateByUrl('/')),
+      this.realtime.on<Round>('round:spinning', (round) => this.round.set(round)),
+      this.realtime.on<Round>('round:started', (round) => this.round.set(round)),
+      this.realtime.on('connect', () => {
+        this.realtime.emit('room:enter', this.code());
+        this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
+      }),
     );
     this.realtime.emit('room:enter', this.code());
     this.roomApi.get(this.code()).subscribe({
       next: (room) => this.room.set(room),
       error: (err: HttpErrorResponse) => this.errorCode.set(err.error?.code ?? 'INTERNAL_ERROR'),
     });
+    this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
   }
 
   ngOnDestroy() {

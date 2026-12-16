@@ -72,4 +72,9 @@ export class RoundsService {
     return this.roundsRepo.save(round);
   }
 
+  async current(code: string, userId: string): Promise<Round | null> {
+    const room = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    return this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
+  }
+
 }

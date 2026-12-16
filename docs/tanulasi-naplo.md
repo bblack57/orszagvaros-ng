@@ -581,3 +581,19 @@ Béla: új funkciót érdemes ebben a sorrendben fejleszteni (kérés útja szer
 9. Próba curl-lel: Béla elsőre `403` → ok: szerver-újraindulás után a lobby nem lép be újra a Socket.IO-szobába (`onlineIds` üres) → frissítés után `201`; stop → **N**; `409 ROUND_IN_PROGRESS` ✓. A `HFVR8R` szoba `playing` állapotban maradt (lezárás: 32. lecke).
 
 **Kérdés:** „Megvan neked a teljes kód, vagy menet közben találod ki?” → a terv előre megvan, a kódot lépésenként írom, mindig a meglévő fájlok alapján; a minták ismétlődnek. Nem emlékezni az elejére normális – a `docs/` és a kód a „memória”.
+
+---
+
+## Lecke 31 – Játékfelület (1. rész, folyamatban) (2026-12-16)
+
+**Amit csináltunk:**
+1. Szerver: `RoundsService.current(code, userId)` (tagság + legutóbbi kör vagy `null`) – elsőre a `spin` ellenőrzései maradtak benne (`NOT_YOUR_TURN`) → mindenki olvashatja; `RoundsController` `@Get('current')` (elsőre `stop`-ot hívott). curl ✓.
+2. Kliens: `ng g service services/round-api` (az Angular 22 CLI `@Service()`-t generál = `@Injectable({ providedIn: 'root' })`); `RoundStatus`, `Round`, `current` / `spin` / `stop`.
+3. Kérdés: a `RoundStatus` a szerveren is megvan? → igen; külön projekt, nem importálható. Béla: `.env`-ben? → nem (futásidejű szöveg; a típus csak fordításkor él). Megoldás: `shared/` csomag (npm workspaces) a deploy előtt – a tervbe; addig `// egyezzen: server/…` megjegyzés.
+4. `room.ts`: `round` signal + `current()` betöltés; `round:spinning` / `round:started` feliratkozás; `nextSpinnerId` és `isMyTurn` `computed` (ugyanaz a szabály, mint a szerveren – csak megjelenítés); `myId`; `spin()` / `stop()` + `actionError` (a lobby megmarad hibánál).
+5. `room.html`: `@switch (round()?.status)` – `spinning` (Stop a pörgetőnek), `playing` (a betű), `@default` (Pörgetés / várakozás). `hu.json`: `round.*`, `errors.NOT_YOUR_TURN`, `ROUND_IN_PROGRESS`, `NO_SPINNING_ROUND`.
+6. Újrakapcsolódás javítása: `realtime.on('connect', …)` → `room:enter` újra + a kör újratöltése (a lemaradt üzenetek miatt). Próba: csak a szerver újraindítva, frissítés nélkül pörgetés ✓.
+
+**Visszajelzés:** túl sok dolog egy üzenetben (válasz + feladat keveredett) → egy üzenet = egy feladat, fájlútvonallal; a szerver újraindítását Béla tudja, nem kell körülírni.
+
+Folytatás (31/2): pörgés-animáció, betűkártya, a 7 kategória mezője előtöltve.

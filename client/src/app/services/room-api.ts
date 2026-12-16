@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient }         from '@angular/common/http';
 
+// egyezzen: server/src/roooms/room.entity.ts (RoomStatus)
 export type RoomStatus = 'lobby' | 'playing' | 'finished';
 
 export interface RoomSummary {
