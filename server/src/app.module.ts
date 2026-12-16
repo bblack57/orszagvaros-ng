@@ -8,6 +8,7 @@ import { AuthModule }                   from '@/auth/auth.module';
 import { MailModule }                   from '@/mail/mail.module';
 import { RoomsModule }                  from '@/rooms/rooms.module';
 import { UsersModule }                  from '@/users/users.module';
+import { RoundsModule }                 from '@/rounds/rounds.module';
 import { envValidationSchema }          from '@/config/env.validation';
 import { LettersModule }                from '@/letters/letters.module';
 import { CategoriesModule }             from '@/categories/categories.module';
@@ -37,6 +38,7 @@ import { CategoriesModule }             from '@/categories/categories.module';
     AuthModule,
     MailModule,
     RoomsModule,
+    RoundsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

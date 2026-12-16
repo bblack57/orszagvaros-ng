@@ -59,6 +59,14 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 7. **Ellenőrzés és pontozás:** normalizálás, cache, AI-validátor, háttér-ellenőrzés beküldéskor, host-felülbírálás, eredménytábla
 8. **Deploy:** Dockerfile-ok, Railway, env változók, migráció élesben, domainek és DNS
 
+## A kör szabályai (döntések, 2026-12-16)
+- **Kör vége:** szobánként választható mód. Elsőként: magától véget ér, ha mindenki beküldte, és a host bármikor lezárhatja. Később: időre.
+- **Ki pörget?** A lobby játékoslistájának sorrendjében (csatlakozási sorrend), körbe: 1. kör a host, utána a következő, a végén újra a host. Aki épp nincs bent a lobbyban, azt kihagyjuk (mintha nem is lenne) – a soron következő bent lévő jön. A pörgetőt a körnél eltároljuk (a kihagyások miatt nem számolható vissza).
+- **Pörgetés:** a soron következő „Pörgetés” gomb → mindenkinél pörögnek a betűk (csak kliens-animáció) → „Stop” → a szerver sorsol (a szobában még nem volt betűt) → mindenkinél ezen áll meg → a 7 mező a betűvel előre kitöltve.
+- **Körszámláló:** minden kör sorszámot kap.
+- **Pontozás (7. fázis):** egyedi jó válasz 1, ismétlődő 0,5, rossz/üres 0 (mint a régi játékban).
+- **Leckék:** 29 adatmodell (`rounds`, `round_answers`) · 30 pörgetés a szerveren · 31 játékfelület · 32 beküldés és lezárás.
+
 ## A játékfelület (minta: a régi játék, 6. fázishoz)
 - **Szoba kártya:** fejléc (Játékosok · szobanév · kód · állapot · info gomb, row/col), törzs: játékosok, lábléc: gombok (Kör indítása, Kör leállítása, Kilépés, Mégsem).
 - **Betű kártya** mellette: „pörgő” betű animáció – a játékos úgy érzi, ő állítja meg, de a betűt a szerver sorsolja.
@@ -69,6 +77,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 
 ## MVP után
 Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnevezése.
+- **Host jogai a tagok felett:** (a) kirúgás – a tagság törlése + WebSocket-üzenet a kirúgottnak (a kóddal visszajöhet); (b) végleges kitiltás – kitiltottak nyilvántartása (migráció), csatlakozáskor ellenőrzés.
 - **Videocset (Jitsi):** a játékosok a világ bármely pontjáról, egymástól távol is játszhatnak, ezért kell. A régi játékban Béla saját Jitsi szerverét használta (a gépén, `jitsi` mappa) – beépítés előtt átnézzük.
 - **Forgalomfigyelés a kitelepítés után:** látogatottság és használat folyamatos követése (ha lehet, Home Assistanton keresztül is).
 - **Támogatás:** ha a használat elég nagy, adományozási lehetőség fejlesztési támogatásként.

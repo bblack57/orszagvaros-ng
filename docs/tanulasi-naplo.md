@@ -550,3 +550,17 @@ Béla: új funkciót érdemes ebben a sorrendben fejleszteni (kérés útja szer
 
 **Kérdés:** Miért nem a controllerrel kezdtük? → a WebSocket-események a Gatewaybe érkeznek (az a recepció); a segédmetódust azért írtuk előbb, mert a recepció-metódusok használják (belülről kifelé). Béla kérése: a tervben a kérés útja szerinti sorrendet mutassam.
 **Visszajelzés:** minden lépésnél a fájl teljes útvonalát kell kiírnom.
+
+---
+
+## Lecke 29 – A kör adatmodellje (2026-12-16)
+
+**Döntések Bélával (6. fázis):** a kör vége szobánként választható; először „mindenki beküldte” + a host lezárhatja, később időre. Pörgető: a lobbylista sorrendjében körbe (a családi játék mintájára: mindig a következő indít); aki nincs bent, kimarad → a pörgetőt eltároljuk. „Pörgetés” / „Stop”, a betűt a szerver sorsolja (a kliensen csak animáció). Körszámláló. Pontozás: 1 / 0,5 / 0. Leckék: 29 adatmodell, 30 pörgetés (szerver), 31 játékfelület, 32 beküldés és lezárás. Mind a `terv.md`-ben.
+
+**Amit csináltunk:**
+1. `round.entity.ts` (megmutatva): `RoundStatus` enum (`enumName: 'round_status'`), `@Unique(['roomId', 'number'])`, `spinner`, `letter: string | null` (varchar 2), `startedAt`/`endedAt` sima `@Column`. Béla: hasonlít egy Prisma schemára → igen, de itt maga az osztály a leírás.
+2. `round-answer.entity.ts`: elsőre üres osztály → a `room-member.entity.ts` mintájából táblázattal levezetve; `answers` `jsonb`, `Partial<Record<Category, string>>`.
+3. `npx nest g module rounds`, import `@/`-ra; `TypeOrmModule.forFeature([Round, RoundAnswer])`.
+4. `migration:generate -- src/migrations/CreateRounds` → átnézve (enum, 2 tábla, 4 CASCADE FK; a `down` fordított) → `migration:run` ✓.
+
+**Kérdés:** Honnan tudja a generálás, mit kell migrálni? → `data-source.ts` `entities` mintája (`*.entity.ts`) + összevetés az adatbázissal, a különbség kerül SQL-be. Béla: „eddig nem értettem, miért kell ilyen macerásan elnevezni a fájlokat”.
