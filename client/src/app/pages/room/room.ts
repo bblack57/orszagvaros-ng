@@ -7,10 +7,12 @@ import { Auth }                 from '@/app/services/auth';
 import { Realtime }             from '@/app/services/realtime';
 import { RoomApi, RoomDetails } from '@/app/services/room-api';
 import { Round, RoundApi }      from '@/app/services/round-api';
+import { LetterCard }           from '@/app/components/letter-card/letter-card';
+import { AnswerSheet }          from '@/app/components/answer-sheet/answer-sheet';
 
 @Component({
   selector: 'app-room',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, LetterCard, AnswerSheet],
   templateUrl: './room.html',
 })
 export class Room implements OnInit, OnDestroy {

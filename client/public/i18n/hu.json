@@ -60,7 +60,9 @@
     "stop": "Stop",
     "spinning": "Pörögnek a betűk…",
     "letter": "A betű",
-    "waiting": "Várakozás a pörgetésre…"
+    "waiting": "Várakozás a pörgetésre…",
+    "currentLetter": "Aktuális betű",
+    "playing": "{{number}}. kör – töltsd ki a mezőket!"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",

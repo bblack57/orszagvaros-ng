@@ -9,4 +9,9 @@ export class LetterApi {
   draw(exclude: string[] = []) {
     return this.http.post<{ key: string }>('/api/letters/draw', { exclude });
   }
+
+  getAll() {
+    return this.http.get<string[]>('/api/letters');
+}
+
 }

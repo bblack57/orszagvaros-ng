@@ -597,3 +597,17 @@ Béla: új funkciót érdemes ebben a sorrendben fejleszteni (kérés útja szer
 **Visszajelzés:** túl sok dolog egy üzenetben (válasz + feladat keveredett) → egy üzenet = egy feladat, fájlútvonallal; a szerver újraindítását Béla tudja, nem kell körülírni.
 
 Folytatás (31/2): pörgés-animáció, betűkártya, a 7 kategória mezője előtöltve.
+
+---
+
+## Lecke 31 – Játékfelület (2. rész, befejezés) (2026-12-16)
+
+**Megbeszélés:** két saját komponens a `components/` mappában; új fogalmak: komponens egy oldalon belül, `input()` (React: props), `effect()` (React: `useEffect`). A betűket (`GET /api/letters`) és a kategóriákat (`GET /api/categories`) a szerverről kérjük → nincs újabb duplikáció.
+
+**Amit csináltunk:**
+1. `LetterApi.getAll()`.
+2. `ng g component components/letter-card`: `status`/`letter` inputok, `effect` + `setInterval` (80 ms) + `onCleanup`; kártya `card-header` „Aktuális betű”, `display-1`.
+3. Beillesztés: `row` – `col-md-8` (a kör kártyája) + `col-md-4` (`<app-letter-card>`); a `playing` ág szövege `round.playing` (`{{number}}. kör – …`). Hiba: NG8002 – a `LetterCard` a `@Component.imports`-ból hiányzott (a fájl-import nem elég); a `round.playing` kulcs kimaradt a `hu.json`-ból.
+4. `ng g component components/answer-sheet`: `FormRecord` (mezők futás közben), `addControl`, `effect` az előtöltéshez (`CS` → `Cs`); sablon `@for` + `[formControlName]`, `col-md-6 col-lg-4`, `autocomplete="off"`.
+5. Beillesztés: `@if (round()?.status === 'playing' && round()?.letter; as letter)`.
+6. Próba: Pörgetés → pörgő kártya → Stop → betű + 7 előtöltött mező mindkét ablakban ✓ („Wow”).

@@ -30,32 +30,42 @@
   @if (actionError(); as code) {
     <div class="alert alert-danger py-2">{{ 'errors.' + code | translate }}</div>
   }
-
-  <div class="card mb-3">
-    <div class="card-body">
-      @switch (round()?.status) {
-        @case ('spinning') {
-          <p class="mb-2">{{ 'round.spinning' | translate }}</p>
-          @if (round()?.spinnerId === myId()) {
-            <button type="button" class="btn btn-danger btn-sm" (click)="stop()">{{ 'round.stop' | translate }}</button>
+  <div class="rov mb-3">
+    <div class="col-md-8">
+      <div class="card mb-3">
+        <div class="card-body">
+          @switch (round()?.status) {
+            @case ('spinning') {
+              <p class="mb-2">{{ 'round.spinning' | translate }}</p>
+              @if (round()?.spinnerId === myId()) {
+                <button type="button" class="btn btn-danger btn-sm" (click)="stop()">{{ 'round.stop' | translate }}</button>
+              }
+            }
+            @case ('playing') {
+              <p class="mb-0">{{ 'round.playing' | translate: { number: round()?.number } }}</p>
+            }
+            @default {
+              @if (isMyTurn()) {
+                <button type="button" class="btn btn-primary btn-sm" (click)="spin()">{{ 'round.spin' | translate }}</button>
+              } @else {
+                <p class="mb-0 text-body-secondary">{{ 'round.waiting' | translate }}</p>
+              }
+            }
           }
-        }
-        @case ('playing') {
-          <p class="mb-0">{{ 'round.letter' | translate }}: <strong class="fs-2">{{ round()?.letter }}</strong></p>
-        }
-        @default {
-          @if (isMyTurn()) {
-            <button type="button" class="btn btn-primary btn-sm" (click)="spin()">{{ 'round.spin' | translate }}</button>
-          } @else {
-            <p class="mb-0 text-body-secondary">{{ 'round.waiting' | translate }}</p>
-          }
-        }
-      }
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <app-letter-card [status]="round()?.status ?? null" [letter]="round()?.letter ?? null" />
     </div>
   </div>
 
 
-
+  @if (round()?.status === 'playing' && round()?.letter; as letter) {
+    <div class="mb-3">
+      <app-answer-sheet [letter]="letter" />
+    </div>
+  }
 
 
   @if (isHost()) {

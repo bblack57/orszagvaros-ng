@@ -1,0 +1,12 @@
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="form" class="row g-3">
+      @for (c of categories(); track c) {
+        <div class="col-md-6 col-lg-4">
+          <label class="form-label small" [for]="'answer-' + c">{{ 'categories.' + c | translate }}</label>
+          <input type="text" class="form-control form-control-sm" [id]="'answer-' + c" [formControlName]="c" autocomplete="off" />
+        </div>
+      }
+    </form>
+  </div>
+</div>
