@@ -21,4 +21,13 @@ export class Realtime {
     this.connected.set(false);
   }
 
+  emit(event: string, data?: unknown) {
+    this.socket?.emit(event, data);
+  }
+
+  on<T>(event: string, handler: (data: T) => void): () => void {
+    this.socket?.on(event, handler);
+    return () => this.socket?.off(event, handler);
+  }
+
 }

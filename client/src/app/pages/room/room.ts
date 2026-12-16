@@ -5,14 +5,15 @@ import { HttpErrorResponse }    from '@angular/common/http';
 import { Auth }                 from '@/app/services/auth';
 import { Realtime }             from '@/app/services/realtime';
 import { RoomApi, RoomDetails } from '@/app/services/room-api';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 
 @Component({
   selector: 'app-room',
   imports: [TranslatePipe],
   templateUrl: './room.html',
 })
-export class Room implements OnInit {
+export class Room implements OnInit, OnDestroy {
+  private unsubscribe?: () => void;
   private readonly auth     = inject(Auth);
   private readonly router   = inject(Router);
   private readonly roomApi  = inject(RoomApi);
@@ -49,10 +50,18 @@ export class Room implements OnInit {
 
   ngOnInit() {
     this.realtime.connect();
+    this.unsubscribe = this.realtime.on<RoomDetails>('room:updated', (room) => this.room.set(room));
+    this.realtime.emit('room:enter', this.code());
     this.roomApi.get(this.code()).subscribe({
       next: (room) => this.room.set(room),
       error: (err: HttpErrorResponse) => this.errorCode.set(err.error?.code ?? 'INTERNAL_ERROR'),
     });
   }
 
+  ngOnDestroy() {
+    this.realtime.emit('room:leave', this.code());
+    this.unsubscribe?.();
+  }
+
 }
+/* U7DYMT */

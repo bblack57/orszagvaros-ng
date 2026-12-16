@@ -13,7 +13,7 @@
   <div class="card mb-4 border-0">
     <div class="card-body">
       <h2 class="h6 fw-lighter">{{ 'room.players' | translate }} ({{ r.members.length }})</h2>
-      <ul class="list-group list-group-horizontal-sm w-100">
+      <ul class="list-group list-group-horizontal w-100">
         @for (m of r.members; track m.id) {
           <li class="h6 fw-light list-group-item d-flex justify-content-between align-items-center list-group-item-{{ m.id === r.hostId ? 'success' : 'info' }}">
             <div>{{ m.username }}</div> 

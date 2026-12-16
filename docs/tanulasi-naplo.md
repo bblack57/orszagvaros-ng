@@ -501,3 +501,16 @@ Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `h
 7. Próba: belépve `Connected: <id>` ✓; privát ablakban belépés nélkül `Connection rejected` ✓.
 
 **Kérdések:** Ennyi volt a szerveroldal? → a hitelesítés nagy része már megvolt (JWT, `JwtService`); a következő leckékben jön a szobába lépés, az értesítések, az online állapot. Hasonlít a Kafkára / MQ-ra? → eseményalapú, a szoba ~ topic; de nincs tárolás/visszaolvasás, nincs bróker, nincs kézbesítési garancia; több szerverpéldánynál adapter (Redis/Kafka) köti össze őket.
+
+---
+
+## Lecke 26 – WebSocket (2. rész): belépés a szobába, élő játékoslista (2026-12-16)
+
+**Megbeszélés:** „Miért kell ez?” – Socket.IO-szobák; terv, új fogalmak (`@WebSocketServer`, `@SubscribeMessage`, `@MessageBody`, `@ConnectedSocket`, `ngOnDestroy`), üzenetnevek `téma:esemény` formában.
+
+**Amit csináltunk:**
+1. `JwtAuthGuard`: `context.getType() !== 'http'` → átenged (a globális Guard a WebSocket-üzenetekre is lefutna, és HTTP-kérést keresve `AUTH_REQUIRED`-et dobna).
+2. Gateway (megmutatva): `@WebSocketServer() server`, `RoomsService` a konstruktorban; `room:enter` → `getForMember` (tagság-ellenőrzés) → `client.join(code)` → `server.to(code).emit('room:updated', room)`; `room:leave` → `client.leave(code)`; `typeof code` ellenőrzés DTO helyett.
+3. `Realtime`: `emit`, `on<T>` (leiratkozó függvényt ad vissza).
+4. `room.ts`: `OnDestroy`; `unsubscribe` mező; `ngOnInit`: előbb feliratkozás, aztán `room:enter`; a REST-es `get` marad; `ngOnDestroy`: `room:leave` + leiratkozás.
+5. Próba: Yoda csatlakozik → Béla lobbyjában frissítés nélkül, azonnal megjelenik ✓

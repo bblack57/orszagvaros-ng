@@ -12,6 +12,8 @@ export class JwtAuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    if (context.getType() !== 'http')
+      return true;
     const req = context.switchToHttp().getRequest<Request & { userId?: string }>();
     const token: unknown = req.cookies?.access_token;
 
