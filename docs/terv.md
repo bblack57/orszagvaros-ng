@@ -84,6 +84,7 @@ Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnev
 - **Támogatás:** ha a használat elég nagy, adományozási lehetőség fejlesztési támogatásként.
 
 ## Később (UI)
+- **Színek (döntés 12-16):** mint a régi játékban – kék oldalháttér, sötét kártyák (`data-bs-theme="dark"`); a 32. lecke után.
 - **Lobby:** a „host” jelölése a név alatt – Béla elképzelése szerint (nyitott).
 - **Megerősítő ablakok:** ng-bootstrap modal, ikonokkal (Bootstrap Icons).
 - **Navbar lenyíló menü:** kisebb menüpont (`small`), esetleg info szín.

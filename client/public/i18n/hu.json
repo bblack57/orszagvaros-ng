@@ -53,7 +53,14 @@
     "delete": "Szoba törlése",
     "deleteConfirm": "Biztosan törlöd a szobát? Ez nem vonható vissza.",
     "cancel": "Mégse",
-    "deleteYes": "Törlés"
+    "deleteYes": "Törlés",
+    "codeShort": "Kód",
+    "status": "Állapot",
+      "statuses": { 
+        "lobby": "lobby", 
+        "playing": "játék", 
+        "finished": "vége" 
+      }
   },
   "round": {
     "spin": "Pörgetés",
@@ -62,7 +69,8 @@
     "letter": "A betű",
     "waiting": "Várakozás a pörgetésre…",
     "currentLetter": "Aktuális betű",
-    "playing": "{{number}}. kör – töltsd ki a mezőket!"
+    "playing": "{{number}}. kör – töltsd ki a mezőket!",
+    "yourTurn": "Te következel: pörgess!"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",

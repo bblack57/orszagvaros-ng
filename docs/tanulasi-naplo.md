@@ -611,3 +611,11 @@ Folytatás (31/2): pörgés-animáció, betűkártya, a 7 kategória mezője el�
 4. `ng g component components/answer-sheet`: `FormRecord` (mezők futás közben), `addControl`, `effect` az előtöltéshez (`CS` → `Cs`); sablon `@for` + `[formControlName]`, `col-md-6 col-lg-4`, `autocomplete="off"`.
 5. Beillesztés: `@if (round()?.status === 'playing' && round()?.letter; as letter)`.
 6. Próba: Pörgetés → pörgő kártya → Stop → betű + 7 előtöltött mező mindkét ablakban ✓ („Wow”).
+
+---
+
+## Lobby elrendezés a régi játék mintájára (2026-12-16, este)
+
+Béla kérése: a lobby nézzen ki úgy, mint a régi játékban. Hiba a korábbi változatban: `class="rov"` (`row` helyett) → nem kerültek egymás mellé a kártyák. Új `room.html` (Béla kérésére teljes fájlként): nagy kártya – fejléc (Játékosok · Szoba · Kód · Állapot, `row`/`col`, badge nélkül), törzs (játékosok, a kör üzenete, törlés-megerősítés), lábléc (Pörgetés/Stop, Link másolása, Törlés/Kilépés, `w-100`); mellette `col-lg-3` betűkártya; alatta a válaszlap. Rejtett `h1` (`visually-hidden`). `hu.json`: `room.codeShort`, `room.status`, `room.statuses.*`, `round.yourTurn`.
+
+Az elrendezés tetszik; a színek nem. **Döntés:** „A” irány – mint a régiben: kék oldalháttér, sötét kártyák (`data-bs-theme="dark"`), mert a túl világos háttér este zavaró. Megvalósítás: holnap, a 32. lecke után.
