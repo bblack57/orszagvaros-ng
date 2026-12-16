@@ -17,6 +17,10 @@ $web-font-path: false;
   overflow-y: auto;
 }
 
+.answer-label {
+  width: 5rem;
+}
+
 @media (min-width: 768px) {
   .card-grid {
     grid-template-columns: repeat(2, 336px);
