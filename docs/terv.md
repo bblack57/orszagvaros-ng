@@ -54,7 +54,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 2. **Angular alapok:** előbb Bootstrap + SCSS, utána ngx-translate (minden szöveg fordítási kulcsból), csak ezután az első saját oldal; komponens, signals, routing, service, HttpClient
 3. **Auth:** (1) OTP-belépés ConsoleMailerrel, (2) JWT cookie, Guard, `@Public()`, (3) Google-belépés, (4) valódi levélküldés, (5) Passkey
 4. **Szobák (REST):** létrehozás, csatlakozás, kilépés, lobby; majd (sorrendben): (a) szobanév (`name` oszlop, migráció; az azonosítás továbbra is a kód) ✓, (b) „Szobáim” kártya a főoldalon – minden szoba, ahol tag vagy (`GET /api/rooms/mine`, 3 kártyás rács; host → primary, többi → secondary; WebSocket után aktivitás: success / warning) ✓, (c) törlés (csak host): lobbyból ✓, a „Szobáim” listából kuka ikonnal (Bootstrap Icons + ng-bootstrap modal) később
-5. **Valós idő:** WebSocket Gateway, élő szobaállapot, játékoslista; utána: a „Saját szobáim” listában a szoba tagjai és ki van online – asztali gépen egér fölé vitelre, mobilon hosszan nyomva
+5. **Valós idő:** WebSocket Gateway, hitelesítés, élő játékoslista, kilépés/törlés élőben, online állapot a lobbyban ✓ (Lecke 25–28). Később: a „Szobáim” aktivitás-színei (success: játszanak = `playing`, warning: nem) – a 6. fázis után; a listában a tagok és ki van online – asztali gépen egér fölé vitelre, mobilon hosszan nyomva
 6. **Kör-életciklus:** pörgetés, a három kör-mód, beküldés és zárolás
 7. **Ellenőrzés és pontozás:** normalizálás, cache, AI-validátor, háttér-ellenőrzés beküldéskor, host-felülbírálás, eredménytábla
 8. **Deploy:** Dockerfile-ok, Railway, env változók, migráció élesben, domainek és DNS

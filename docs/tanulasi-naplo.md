@@ -527,3 +527,26 @@ Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `h
 5. Próba: kilépés és törlés élőben ✓
 
 **Megállapodás:** a hiányzó `;` miatt nem szólok; ha látom, magam pótolom a fájlban, és haladunk tovább.
+
+---
+
+## Átnézés: a belépés útja a kódban (2026-12-16)
+
+Béla kérése: az `auth` és a `rooms` mappa átnézése „mintha először látnék kódot”, egy konkrét példán, lépésenként. Előbb általános hasonlat (irodaház) + ábra – Béla: jó, de konkrét példa kell, valódi nevekkel. Ezután 4 lépés (kliens → szerver állomásai → `OtpService.request` → `OtpService.verify`), Béla pontosításaival (csak az osztályt importáljuk; a kód nem megy vissza a kliensnek). Jegyzet: `docs/belepes-folyamat.md`. Folytatás később: 5. lépés (felhasználó, token, cookie), majd a `rooms`.
+
+Béla: új funkciót érdemes ebben a sorrendben fejleszteni (kérés útja szerint).
+
+---
+
+## Lecke 28 – WebSocket (4. rész): ki van online a lobbyban (2026-12-16)
+
+**Amit csináltunk:**
+1. `onlineIds(code)`: `server.in(code).fetchSockets()` → `data.userId` → `Set` (ismétlés nélkül) → tömb.
+2. `notifyUpdated`: `{ ...room, onlineIds }` – elsőre `{ }` nélkül (`...room, onlineIds`) → „must have a [Symbol.iterator]” hiba; magyarázat: a `...` objektumban másol, függvényhívásban kiterít. Béla összefoglalója → pontosítás: új objektum, nem a `room`-ba toljuk; „online” = bent van a lobbyban.
+3. `enter`: `client.data.roomCode = room.code` + `notifyUpdated` (a régi `emit` helyett). Béla kérésére soronként elmagyarázva a régi és az új sorokat.
+4. `leave`: `client.data.roomCode = undefined` + `notifyUpdated(...).catch(() => {})`; `handleDisconnect` `async`: ha volt `roomCode`, `notifyUpdated`. Elsőre `notifyDeleted(client)` → hibás (törlést üzenne; kód kell, nem kapcsolat; `if` hiányzott).
+5. Kliens: `RoomDetails.onlineIds?: string[]` (elsőre kimaradt → TS2339 a sablonban); `room.html`: `opacity-50`, ha nincs az online listában.
+6. Próba: Yoda bezárja az ablakot → Béla listájában elhalványul ✓
+
+**Kérdés:** Miért nem a controllerrel kezdtük? → a WebSocket-események a Gatewaybe érkeznek (az a recepció); a segédmetódust azért írtuk előbb, mert a recepció-metódusok használják (belülről kifelé). Béla kérése: a tervben a kérés útja szerinti sorrendet mutassam.
+**Visszajelzés:** minden lépésnél a fájl teljes útvonalát kell kiírnom.

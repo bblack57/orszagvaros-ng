@@ -18,6 +18,7 @@ export interface RoomMember {
 
 export interface RoomDetails extends RoomSummary {
   members: RoomMember[];
+  onlineIds?: string[];
 }
 
 @Injectable({ providedIn: 'root' })

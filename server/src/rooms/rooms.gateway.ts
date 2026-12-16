@@ -32,8 +32,10 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  handleDisconnect(client: Socket) {
+  async handleDisconnect(client: Socket) {
     this.logger.log(`Disconnected: ${client.data.userId ?? '-'}`);
+    const roomCode = client.data.roomCode;
+    if (roomCode) await this.notifyUpdated(roomCode).catch(() => {});
   }
 
   @SubscribeMessage('room:enter')
@@ -43,7 +45,8 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     try {
       const room = await this.roomsService.getForMember(code.toUpperCase(), client.data.userId);
       await client.join(room.code);
-      this.server.to(room.code).emit('room:updated', room);
+      client.data.roomCode = room.code;
+      await this.notifyUpdated(room.code);
     } catch {
       // nincs ilyen szoba, vagy nem tag: nem léptetjük be
     }
@@ -52,16 +55,26 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('room:leave')
   async leave(@ConnectedSocket() client: Socket, @MessageBody() code: unknown) {
     if (typeof code !== 'string') return;
-    await client.leave(code.toUpperCase());
+
+    const roomCode = code.toUpperCase();
+    await client.leave(roomCode);
+    client.data.roomCode = undefined;
+    await this.notifyUpdated(roomCode).catch(() => {});
   }
 
   async notifyUpdated(code: string) {
     const room = await this.roomsService.getDetails(code);
-    this.server.to(room.code).emit('room:updated', room);
+    const onlineIds = await this.onlineIds(room.code);
+    this.server.to(room.code).emit('room:updated', { ...room, onlineIds });
   }
 
   notifyDeleted(code: string) {
     this.server.to(code).emit('room:deleted');
+  }
+
+  private async onlineIds(code: string): Promise<string[]> {
+    const sockets = await this.server.in(code).fetchSockets();
+    return [...new Set(sockets.map((s) => s.data.userId as string))];
   }
 
 }
