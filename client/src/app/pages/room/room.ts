@@ -3,6 +3,7 @@ import { Router }               from '@angular/router';
 import { TranslatePipe }        from '@ngx-translate/core';
 import { HttpErrorResponse }    from '@angular/common/http';
 import { Auth }                 from '@/app/services/auth';
+import { Realtime }             from '@/app/services/realtime';
 import { RoomApi, RoomDetails } from '@/app/services/room-api';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 
@@ -15,6 +16,7 @@ export class Room implements OnInit {
   private readonly auth     = inject(Auth);
   private readonly router   = inject(Router);
   private readonly roomApi  = inject(RoomApi);
+  private readonly realtime = inject(Realtime);
 
   readonly code = input.required<string>();
   
@@ -46,6 +48,7 @@ export class Room implements OnInit {
   }
 
   ngOnInit() {
+    this.realtime.connect();
     this.roomApi.get(this.code()).subscribe({
       next: (room) => this.room.set(room),
       error: (err: HttpErrorResponse) => this.errorCode.set(err.error?.code ?? 'INTERNAL_ERROR'),

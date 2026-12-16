@@ -484,3 +484,20 @@ Folytatás: kliens – `RoomApi` (`name`), `hu.json`, `home.ts` (`roomName`), `h
 2. Törlés – Béla javaslata: (a) kuka ikon a „Szobáim” listában megerősítéssel, (b) host törlés gombja a lobbyban. Döntés: előbb a lobby (egyszerűbb; a lista ikonkészletet és a link-kattintás kezelését igényli). Megerősítés `confirm()` helyett Bootstrap alerttel, két gombbal (Béla ötlete) → nem kell `TranslateService`. A Bootstrap-példa SVG ikonja nálunk nincs meg → ikon nélkül.
 3. Szerver `remove`: elsőre `===` (a `leave`-ből másolva) → `!==`; hiányzó `await`; `Promise<void>` (kérdés: mit ad vissza → semmit, csak „kész”). Controller `@Delete(':code')` + `204`. curl: `403` / `204` / `404` ✓.
 4. Kliens: `RoomApi.remove` (elsőre `delete` név + `, {}`); `confirmingDelete` signal (elsőre `confirm` névvel és `RoomDetails | false` típussal); `remove()`; `room.html` alert; `hu.json` szövegek. Próba: Mégse / Törlés → eltűnik a „Szobáim” listából ✓.
+
+---
+
+## Lecke 25 – WebSocket (1. rész): kapcsolat és hitelesítés (2026-12-16)
+
+**Megbeszélés:** „Miért kell ez?” (REST: a kliens kérdez; WebSocket: a szerver is szólhat), a 25–28. lecke terve, a mai lépések és fogalmak (Gateway, `handleConnection`, handshake, `client.data`).
+
+**Amit csináltunk:**
+1. Szerver csomagok: `@nestjs/websockets@12`, `@nestjs/platform-socket.io@12`, `cookie`. 24 sebezhetőség → `npm audit --omit=dev` → 0: mind fejlesztői eszközökben (nem `--force`).
+2. `npx nest g gateway rooms --no-spec` → `rooms.gateway.ts`, a `RoomsModule` `providers`-be beírva; a relatív importot `@/` aliasra javítottuk.
+3. `AuthModule`: `exports: [JwtModule]`; `RoomsModule`: `imports: [..., AuthModule]` (modul = zárt doboz; exports kinyitja, imports kéri).
+4. Gateway (1-es szint, megmutatva): `OnGatewayConnection` / `OnGatewayDisconnect`, cookie a handshake-ből (`parse`), `verifyAsync`, `client.data.userId`, hibánál `client.disconnect()`, `Logger`.
+5. Hiba: `Module '"cookie"' has no exported member 'parse'` → a `cookie` 2.0 települt (ESM, `parseCookie`) → `npm install cookie@1`.
+6. Kliens: `socket.io-client`; `proxy.conf.json` `/socket.io` + `ws: true`, `ng serve` újraindítás; `ng g service services/realtime` → `Realtime` (`io()`, `connected` signal, `connect`/`disconnect`); `room.ts` `ngOnInit`: `realtime.connect()` (a mezőnév `realTime` → `realtime`).
+7. Próba: belépve `Connected: <id>` ✓; privát ablakban belépés nélkül `Connection rejected` ✓.
+
+**Kérdések:** Ennyi volt a szerveroldal? → a hitelesítés nagy része már megvolt (JWT, `JwtService`); a következő leckékben jön a szobába lépés, az értesítések, az online állapot. Hasonlít a Kafkára / MQ-ra? → eseményalapú, a szoba ~ topic; de nincs tárolás/visszaolvasás, nincs bróker, nincs kézbesítési garancia; több szerverpéldánynál adapter (Redis/Kafka) köti össze őket.

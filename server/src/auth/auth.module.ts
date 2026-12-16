@@ -22,6 +22,7 @@ import { OtpCode }        from '@/auth/otp-code.entity';
     }),],
   providers: [OtpService, { provide: APP_GUARD, useClass: JwtAuthGuard }],
   controllers: [AuthController],
+  exports: [JwtModule],
 })
 
 export class AuthModule {}

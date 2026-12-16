@@ -59,6 +59,14 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 7. **Ellenőrzés és pontozás:** normalizálás, cache, AI-validátor, háttér-ellenőrzés beküldéskor, host-felülbírálás, eredménytábla
 8. **Deploy:** Dockerfile-ok, Railway, env változók, migráció élesben, domainek és DNS
 
+## A játékfelület (minta: a régi játék, 6. fázishoz)
+- **Szoba kártya:** fejléc (Játékosok · szobanév · kód · állapot · info gomb, row/col), törzs: játékosok, lábléc: gombok (Kör indítása, Kör leállítása, Kilépés, Mégsem).
+- **Betű kártya** mellette: „pörgő” betű animáció – a játékos úgy érzi, ő állítja meg, de a betűt a szerver sorsolja.
+- **Jitsi videocset** alatta (MVP után).
+- **7 kategória** (Ország, Város, Fiú név, Lány név, Állat, Növény, Tárgy) mezői, a kisorsolt betűvel előre kitöltve; a régiben kategóriánként „Pontozás” gomb.
+- Legalul **„Kész vagyok”** gomb → beküldés, innen indul az ellenőrzés.
+- Megjegyzés: a régiben a kód/állapot badge volt – itt badge nélkül.
+
 ## MVP után
 Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnevezése.
 - **Videocset (Jitsi):** a játékosok a világ bármely pontjáról, egymástól távol is játszhatnak, ezért kell. A régi játékban Béla saját Jitsi szerverét használta (a gépén, `jitsi` mappa) – beépítés előtt átnézzük.
