@@ -4,7 +4,9 @@ import { LettersService }     from '@/letters/letters.service';
 import { LettersController }  from '@/letters/letters.controller';
 
 @Module({
+  exports: [LettersService],
   providers: [LettersService],
   controllers: [LettersController]
 })
+
 export class LettersModule {}

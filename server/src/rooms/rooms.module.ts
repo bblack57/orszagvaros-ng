@@ -8,9 +8,10 @@ import { RoomsController }  from '@/rooms/rooms.controller';
 import { RoomMember }       from '@/rooms/room-member.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Room, RoomMember]), AuthModule],
-  providers: [RoomsService, RoomsGateway],
   controllers: [RoomsController],
+  exports: [RoomsService, RoomsGateway],
+  providers: [RoomsService, RoomsGateway],
+  imports: [TypeOrmModule.forFeature([Room, RoomMember]), AuthModule],
 })
 
 export class RoomsModule {}

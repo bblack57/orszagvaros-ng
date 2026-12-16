@@ -72,7 +72,11 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server.to(code).emit('room:deleted');
   }
 
-  private async onlineIds(code: string): Promise<string[]> {
+  emitToRoom(code: string, event: string, data?: unknown) {
+    this.server.to(code).emit(event, data);
+  }
+
+  async onlineIds(code: string): Promise<string[]> {
     const sockets = await this.server.in(code).fetchSockets();
     return [...new Set(sockets.map((s) => s.data.userId as string))];
   }

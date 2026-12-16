@@ -65,7 +65,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 - **Pörgetés:** a soron következő „Pörgetés” gomb → mindenkinél pörögnek a betűk (csak kliens-animáció) → „Stop” → a szerver sorsol (a szobában még nem volt betűt) → mindenkinél ezen áll meg → a 7 mező a betűvel előre kitöltve.
 - **Körszámláló:** minden kör sorszámot kap.
 - **Pontozás (7. fázis):** egyedi jó válasz 1, ismétlődő 0,5, rossz/üres 0 (mint a régi játékban).
-- **Leckék:** 29 adatmodell (`rounds`, `round_answers`) · 30 pörgetés a szerveren · 31 játékfelület · 32 beküldés és lezárás.
+- **Leckék:** 29 adatmodell (`rounds`, `round_answers`) ✓ · 30 pörgetés a szerveren ✓ · 31 játékfelület (+ újrakapcsolódáskor újra belépés a lobbyba – a szerver-újraindulás után ez hiányzott) · 32 beküldés és lezárás.
 
 ## A játékfelület (minta: a régi játék, 6. fázishoz)
 - **Szoba kártya:** fejléc (Játékosok · szobanév · kód · állapot · info gomb, row/col), törzs: játékosok, lábléc: gombok (Kör indítása, Kör leállítása, Kilépés, Mégsem).

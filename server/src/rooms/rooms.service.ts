@@ -120,4 +120,8 @@ export class RoomsService {
     await this.roomsRepo.delete({ id: room.id });
   }
 
+  async setStatus(roomId: string, status: RoomStatus): Promise<void> {
+    await this.roomsRepo.update(roomId, { status });
+  }
+
 }

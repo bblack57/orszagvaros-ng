@@ -564,3 +564,20 @@ Béla: új funkciót érdemes ebben a sorrendben fejleszteni (kérés útja szer
 4. `migration:generate -- src/migrations/CreateRounds` → átnézve (enum, 2 tábla, 4 CASCADE FK; a `down` fordított) → `migration:run` ✓.
 
 **Kérdés:** Honnan tudja a generálás, mit kell migrálni? → `data-source.ts` `entities` mintája (`*.entity.ts`) + összevetés az adatbázissal, a különbség kerül SQL-be. Béla: „eddig nem értettem, miért kell ilyen macerásan elnevezni a fájlokat”.
+
+---
+
+## Lecke 30 – Pörgetés a szerveren (2026-12-16)
+
+**Amit csináltunk:**
+1. Terv a kérés útja szerint (két végpont: „Pörgetés”, „Stop”; ellenőrzések; értesítések; módosuló modulok). Mellékhatás: `playing` szobába nem lehet csatlakozni (később lazítható).
+2. `nest g controller/service rounds` – kérdés: létrehozza a mappát? → már létezett, abba tette. Importok `@/`-ra. DTO nem kell (kód az URL-ből, felhasználó a cookie-ból).
+3. Modulok: `LettersModule`/`RoomsModule` `exports`, `RoundsModule` `imports` (elsőre kimaradt). Kérdés: az `exports` arra kell, hogy más fájlban használjuk? → modul szint (DI-példány), nem fájl szint (TypeScript `export`).
+4. Gateway: `onlineIds` nyilvános, `emitToRoom` („postás”).
+5. `RoundsService` (megmutatva): konstruktor, `nextSpinnerId` (példával: `start`, `%`, első bent lévő).
+6. `RoomsService.setStatus` – elsőre `update({ id: room.id, status: room.status })` → `update(roomId, { status })`.
+7. `spin` (`existsBy` + `In`, `NOT_YOUR_TURN`, `countBy` + 1, `setStatus`), `stop` (`Not(IsNull())`, `select`, `draw`, `as Letter`, módosítás + `save`).
+8. `RoundsController` (`rooms/:code/rounds`, `toDto`, `emitToRoom` + `notifyUpdated`).
+9. Próba curl-lel: Béla elsőre `403` → ok: szerver-újraindulás után a lobby nem lép be újra a Socket.IO-szobába (`onlineIds` üres) → frissítés után `201`; stop → **N**; `409 ROUND_IN_PROGRESS` ✓. A `HFVR8R` szoba `playing` állapotban maradt (lezárás: 32. lecke).
+
+**Kérdés:** „Megvan neked a teljes kód, vagy menet közben találod ki?” → a terv előre megvan, a kódot lépésenként írom, mindig a meglévő fájlok alapján; a minták ismétlődnek. Nem emlékezni az elejére normális – a `docs/` és a kód a „memória”.
