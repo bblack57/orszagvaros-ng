@@ -1,5 +1,7 @@
 //  src/app.module.ts masik@pelda.hu teszt@pelda.hu
 import { TypeOrmModule }                from '@nestjs/typeorm';
+import { ThrottlerModule }              from '@nestjs/throttler';
+import { APP_GUARD }                    from '@nestjs/core';
 import { AppService }                   from '@/app.service';
 import { ConfigModule, ConfigService }  from '@nestjs/config';
 import { Module }                       from '@nestjs/common';
@@ -12,6 +14,7 @@ import { RoundsModule }                 from '@/rounds/rounds.module';
 import { envValidationSchema }          from '@/config/env.validation';
 import { LettersModule }                from '@/letters/letters.module';
 import { CategoriesModule }             from '@/categories/categories.module';
+import { HttpThrottlerGuard }           from '@/common/guards/http-throttler.guard';
 
 @Module({
   imports: [
@@ -39,9 +42,10 @@ import { CategoriesModule }             from '@/categories/categories.module';
     MailModule,
     RoomsModule,
     RoundsModule,
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: HttpThrottlerGuard }],
 })
 
 export class AppModule {}

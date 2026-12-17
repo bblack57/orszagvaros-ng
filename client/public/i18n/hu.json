@@ -44,7 +44,9 @@
     "ALREADY_SUBMITTED": "Már beküldted a válaszaidat.",
     "SCORING_NOT_CLOSED": "Előbb a hostnak le kell zárnia az előző forduló pontozását.",
     "NO_OPEN_SCORING": "Nincs nyitott pontozás.",
-    "ANSWER_NOT_FOUND": "Ez a válasz nem található."
+    "ANSWER_NOT_FOUND": "Ez a válasz nem található.",
+    "ROOM_LIMIT_REACHED": "Legfeljebb 5 saját szobád lehet. Törölj egyet, ha újat szeretnél.",
+    "TOO_MANY_REQUESTS": "Túl sok próbálkozás. Várj néhány percet, és próbáld újra."
   },
   "room": {
     "title": "Szoba",

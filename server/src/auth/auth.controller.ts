@@ -1,6 +1,7 @@
 import type { Request, Response }           from 'express';
 import { JwtService }                       from '@nestjs/jwt';
 import { ConfigService }                    from '@nestjs/config';
+import { Throttle }                         from '@nestjs/throttler';
 import { OtpService }                       from '@/auth/otp.service';
 import { UsersService }                     from '@/users/users.service';
 import { Public }                           from '@/auth/public.decorator';
@@ -18,6 +19,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 600_000 } })
   @Post('otp/request')
   @HttpCode(204)
   async requestOtp(@Body() dto: RequestOtpDto): Promise<void> {
@@ -25,6 +27,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 600_000 } })
   @Post('otp/verify')
   @HttpCode(200)
   async verifyOtp(@Body() dto: VerifyOtpDto, @Res({ passthrough: true }) res: Response) {

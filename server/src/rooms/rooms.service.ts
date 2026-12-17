@@ -1,10 +1,10 @@
-import { InjectRepository }       from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { randomInt }              from 'node:crypto';
+import { ConfigService }          from '@nestjs/config';
+import { InjectRepository }       from '@nestjs/typeorm';
 import { Room, RoomStatus }       from '@/rooms/room.entity';
 import { RoomMember }             from '@/rooms/room-member.entity';
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { string } from 'joi';
 
 const CODE_LENGTH   = 6;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -15,9 +15,14 @@ export class RoomsService {
     private readonly dataSource: DataSource,
     @InjectRepository(Room) private readonly roomsRepo: Repository<Room>,
     @InjectRepository(RoomMember) private readonly membersRepo: Repository<RoomMember>,
+    private readonly config: ConfigService,
   ) {}
 
   async create(hostId: string, name?: string): Promise<Room> {
+    const max   = this.config.get<number>('MAX_ROOMS_PER_USER', 5);
+    const count = await this.roomsRepo.countBy({ hostId });
+    if (count >= max)
+      throw new ForbiddenException({ code: 'ROOM_LIMIT_REACHED' });
     return this.dataSource.transaction(async (manager) => {
       const code = await this.generateUniqueCode(manager.getRepository(Room));
       const room = await manager.save(Room, { code, hostId, name: name || null });

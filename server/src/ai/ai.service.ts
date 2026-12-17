@@ -1,8 +1,8 @@
-import { In, Repository }     from 'typeorm';
 import { ConfigService }      from '@nestjs/config';
-import { InjectRepository }   from '@nestjs/typeorm';
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectRepository }   from '@nestjs/typeorm';
 import { AnswerCheck }        from '@/ai/answer-check.entity';
+import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import type { GameLanguage }  from '@/rooms/room.entity';
 import type { Category }      from '@/categories/categories.service';
 
@@ -42,6 +42,8 @@ export class AiService {
     const missing = unique.filter((i) => !verdicts.has(AiService.key(i.category, i.answer)));
     if (!missing.length || !askAi) return verdicts;
 
+    if (await this.limitReached(missing.length)) return verdicts;
+
     const fresh = await this.askGemini(language, missing);
     if (!fresh) return verdicts;
 
@@ -56,6 +58,18 @@ export class AiService {
       await this.checksRepo.upsert(rows, ['language', 'category', 'answer']);
 
     return verdicts;
+  }
+
+  private async limitReached(count: number): Promise<boolean> {
+    const limit = this.config.get<number>('AI_DAILY_LIMIT', 500);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const used = await this.checksRepo.countBy({ createdAt: MoreThanOrEqual(today) });
+    if (used + count <= limit) return false;
+
+    this.logger.warn(`Napi AI-korlát elérve (${used}/${limit})`);
+    return true;
   }
 
   private async askGemini(language: GameLanguage, items: CheckItem[]): Promise<Map<number, boolean> | null> {

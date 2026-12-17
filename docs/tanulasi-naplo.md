@@ -712,3 +712,16 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 8. `rejectedByAi`, `results()` + `aiRejected` – hiba: a `getForMember` eredményéből hiányzott a `language` (az én hibám) → `getDetails` + `language`; elsőre a `find()` beállításai közé került.
 9. Kliens: `aiRejected`, háromállapotú kattintás, „· AI” jelölés.
 10. Próba ✓
+
+---
+
+## Lecke 38 – Korlátok (2026-12-17)
+
+**Döntések:** az OpenAI-tartalék elhalasztva (cél: holnapra csak csevegés + deploy); helyette napi AI-korlát. Béla ötlete: egy felhasználó legfeljebb 5 szobát hozhat létre (robot ellen) → kiegészítés: egy robot több fiókot is csinálhat, ezért kéréskorlát is (`@nestjs/throttler`). A 39. lecke: játékszabályok a régi játék alapján, kiegészítve (nyelv szerinti ellenőrzés, AI, host felülbírálás) – előbb szövegként jóváhagyásra.
+
+**Amit csináltunk:**
+1. Env változók – a két Joi-sor a `.env`-be került → a szobakorlát nem működött (10 szoba); a `dist` friss volt, a kód jó → `grep MAX_ROOMS .env` mutatta meg. Tanulság a lecke jegyzetében.
+2. Szobakorlát (`ROOM_LIMIT_REACHED`); a `rooms.service.ts`-ből kikerült egy véletlen `import { string } from 'joi'`.
+3. Napi AI-korlát az `answer_checks` mai soraiból (új tábla nélkül). Az első tesztet rosszul írtam meg (a betűt a szerver sorsolja; valódi szavakat javasoltam) → helyes teszt; a `.env` után újraindítás kellett.
+4. `HttpThrottlerGuard`, `ThrottlerModule`, `@Throttle` a belépésen; `npm audit fix --force` nem.
+5. Próba ✓

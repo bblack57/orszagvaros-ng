@@ -13,4 +13,6 @@ export const envValidationSchema = Joi.object({
   JWT_SECRET: Joi.string().min(32).required(),
   GEMINI_API_KEY: Joi.string().allow('').optional(),
   GEMINI_MODEL: Joi.string().default('gemini-3.5-flash-lite'),
+  MAX_ROOMS_PER_USER: Joi.number().integer().min(1).default(5),
+  AI_DAILY_LIMIT: Joi.number().integer().min(0).default(500),
 });
