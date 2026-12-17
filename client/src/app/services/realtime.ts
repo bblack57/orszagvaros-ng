@@ -10,7 +10,7 @@ export class Realtime {
   connect() {
     if (this.socket) return;
 
-    this.socket = io();
+    this.socket = io({ transports: ['websocket'], reconnectionDelayMax: 10000 });
     this.socket.on('connect', () => this.connected.set(true));
     this.socket.on('disconnect', () => this.connected.set(false));
   }

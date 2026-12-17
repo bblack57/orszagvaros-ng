@@ -12,12 +12,25 @@ export interface Round {
   status: RoundStatus;
 }
 
+// egyezzen: server/src/rounds/rounds.service.ts → results()
+export interface RoundResult {
+  userId:   string;
+  username: string | null;
+  answers:  Record<string, string>;
+  scores:   Record<string, number>;
+  total:    number;
+}
+
 @Service()
 export class RoundApi {
   private readonly http = inject(HttpClient);
 
   current(code: string) {
     return this.http.get<Round | null>(`/api/rooms/${code}/rounds/current`);
+  }
+
+  results(code: string) {
+    return this.http.get<RoundResult[]>(`/api/rooms/${code}/rounds/current/results`);
   }
 
   spin(code: string) {

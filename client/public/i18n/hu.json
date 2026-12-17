@@ -38,10 +38,10 @@
     "HOST_CANNOT_LEAVE": "A szoba létrehozója nem léphet ki a szobából.",
     "ROOM_HOST_ONLY": "Csak a host törölheti a szobát.",
     "NOT_YOUR_TURN": "Most nem te következel.",
-    "ROUND_IN_PROGRESS": "Már folyik egy kör.",
-    "NO_SPINNING_ROUND": "Nincs pörgő kör, amit meg lehetne állítani.",
-    "ALREADY_SUBMITTED": "Már beküldted a válaszaidat.",
-    "NO_ACTIVE_ROUND": "Nincs folyamatban lévő kör."
+    "ROUND_IN_PROGRESS": "Már folyik egy forduló.",
+    "NO_SPINNING_ROUND": "Nincs pörgő forduló, amit meg lehetne állítani.",
+    "NO_ACTIVE_ROUND": "Nincs folyamatban lévő forduló.",
+    "ALREADY_SUBMITTED": "Már beküldted a válaszaidat."
   },
   "room": {
     "title": "Szoba",
@@ -71,14 +71,17 @@
     "letter": "A betű",
     "waiting": "Várakozás a pörgetésre…",
     "currentLetter": "Aktuális betű",
-    "playing": "{{number}}. kör – töltsd ki a mezőket!",
     "yourTurn": "Te következel: pörgess!",
     "spinningBy": "{{name}} pörget…",
-    "finish": "Kör lezárása",
     "submitted": "Beküldve – várakozás a többiekre ({{done}}/{{total}})",
-    "abort": "Kör megszakítása",
-    "abortConfirm": "Biztosan megszakítod a kört? A beírt válaszok elvesznek.",
+    "playing": "{{number}}. forduló – töltsd ki a mezőket!",
+    "finish": "Forduló lezárása",
+    "abort": "Forduló megszakítása",
+    "abortConfirm": "Biztosan megszakítod a fordulót? A beírt válaszok elvesznek.",
     "abortYes": "Megszakítás",
+    "results": "A forduló eredménye",
+    "total": "Összesen",
+    "player": "Játékos",
     "ready": "Kész vagyok"
   },
   "join": {
@@ -99,7 +102,7 @@
       },
       "rules": {
         "title": "Szabályok",
-        "text": "Hogyan zajlik egy kör, mi számít jó válasznak, és hogyan jön ki a pontszám.",
+        "text": "Hogyan zajlik egy forduló, mi számít jó válasznak, és hogyan jön ki a pontszám.",
         "open": "Megnyitás"
       },
       "myRooms": {
@@ -111,13 +114,13 @@
   },
   "rules": {
     "title": "Játékszabályok",
-    "intro": "Minden körben kisorsolunk egy betűt. Minden kategóriába egy ezzel a betűvel kezdődő szót kell írni.",
     "categoriesTitle": "Kategóriák",
     "categoriesText": "Ország, város, fiú, lány, állat, növény, tárgy.",
     "lettersTitle": "Betűk",
     "lettersText": "A játékosok sorban pörgetik a betűt. A többjegyű betűk (Cs, Gy, Ly, Ny, Sz, Ty, Zs) önálló betűnek számítanak, és egy betű egy játékban csak egyszer jöhet ki.",
-    "roundTitle": "A kör vége",
-    "roundText": "A szoba létrehozója választja ki: a kör tarthat addig, amíg mindenki be nem küldte a válaszait, amíg valaki le nem állítja (ehhez minden mezőt ki kell töltenie), vagy egy megadott ideig.",
+        "intro": "Minden fordulóban kisorsolunk egy betűt. Minden kategóriába egy ezzel a betűvel kezdődő szót kell írni.",
+    "roundTitle": "A forduló vége",
+    "roundText": "A szoba létrehozója választja ki: a forduló tarthat addig, amíg mindenki be nem küldte a válaszait, amíg valaki le nem állítja (ehhez minden mezőt ki kell töltenie), vagy egy megadott ideig.",
     "scoringTitle": "Pontozás",
     "scoringText": "Egyedi jó válasz: 1 pont. Olyan jó válasz, amit más is beírt: 0,5 pont. Rossz vagy üres válasz: 0 pont.",
     "checkTitle": "Ellenőrzés",

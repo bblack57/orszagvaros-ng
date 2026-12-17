@@ -1,0 +1,30 @@
+<div class="card">
+  <div class="card-header">{{ 'round.results' | translate }}</div>
+  <div class="card-body overflow-auto">
+    <ul class="list-group small">
+      <li class="list-group-item text-muted">
+        <div class="result-grid">
+          <div>{{ 'round.player' | translate }}</div>
+          @for (c of categories(); track c) {
+            <div>{{ 'categories.' + c | translate }}</div>
+          }
+          <div>{{ 'round.total' | translate }}</div>
+        </div>
+      </li>
+      @for (r of results(); track r.userId) {
+        <li class="list-group-item">
+          <div class="result-grid">
+            <div class="fw-bold" [class.text-primary]="r.userId === myId()">{{ r.username }}</div>
+            @for (c of categories(); track c) {
+              <div>
+                <div>{{ r.answers[c] || '–' }}</div>
+                <div class="fw-bold">{{ r.scores[c] ?? 0 }}</div>
+              </div>
+            }
+            <div class="fw-bold">{{ r.total }}</div>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

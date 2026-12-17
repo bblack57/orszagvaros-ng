@@ -68,6 +68,14 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 - **Pontozás (7. fázis):** egyedi jó válasz 1, ismétlődő 0,5, rossz/üres 0 (mint a régi játékban).
 - **Leckék:** 29 adatmodell (`rounds`, `round_answers`) ✓ · 30 pörgetés a szerveren ✓ · 31 játékfelület (pörgető gombok, betűkártya, 7 mező, újrakapcsolódás) ✓ · 32 pörgés modalban ✓ · 33 beküldés és lezárás ✓ · 34 kör megszakítása (host) ✓ → a 6. fázis kész.
 
+## Pontozás és ellenőrzés (döntések, 2026-12-17)
+- **Elnevezés a felületen:** *forduló* = egy pörgetés (kódban `round`); *kör* = amíg mindenki egyszer pörgetett (hosttól hostig).
+- **Lépcsők:** (35) automatikus pontozás a forduló lezárásakor + eredménylista a válaszlap helyén → (36) a host érvénytelennek jelölhet egy választ (újraszámolás) → (37–38) **AI-ellenőrzés előrehozva, a deploy elé**: ugyanazt jelöli, mint a host, a host felülbírálhatja; egy kérés/forduló, gyorsítótár az adatbázisban → később: a teljes kör összesítője (ki volt a legjobb).
+- **Ki mit lát az eredménynél (35):** a host mindenki válaszát (a 36. leckében ő jelöl érvénytelent), a többiek csak a sajátjukat – a szerver szűr. A hostnál is csak a pontozás lezárásáig (36.). Az automatikus pontozás és az eredménylista kész (35 ✓).
+- **Automatikus szabályok:** üres / nem a betűvel kezdődik → 0 (magyarul a „C ≠ CS” szabály is), ismétlődő (kisbetűsítve, szóközök rendezve) → 0,5, egyedi → 1.
+- **A játék nyelve:** a szoba `language` beállítása (`hu` / `en`, alapértelmezés `hu`) – mindenki ezen a nyelven válaszol („Egyiptom” / „Egypt”). Ettől függ: a betűlista (magyar kettős betűk / A–Z), a betű-szabály, az AI-ellenőrzés nyelve. A választó a felületen az angol fordítással jön.
+- **A régi program tanulságai** (RestCountries, Nominatim, Wikidata): csak pontos egyezés, kategóriánként eltérő szigor, sok lassú kérés (rate limit, időtúllépés), hibánál „mindent elfogad”, memóriabeli gyorsítótár, rossz betű-ellenőrzés (C/CS, A/Á).
+
 ## A játékfelület (minta: a régi játék, 6. fázishoz)
 - **Szoba kártya:** fejléc (Játékosok · szobanév · kód · állapot · info gomb, row/col), törzs: játékosok, lábléc: gombok (Kör indítása, Kör leállítása, Kilépés, Mégsem).
 - **Betű kártya** mellette: „pörgő” betű animáció – a játékos úgy érzi, ő állítja meg, de a betűt a szerver sorsolja.

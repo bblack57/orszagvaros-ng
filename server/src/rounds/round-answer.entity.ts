@@ -22,6 +22,12 @@ export class RoundAnswer {
   @Column({ type: 'jsonb' })
   answers: Partial<Record<Category, string>>;
 
+  @Column({ type: 'jsonb', nullable: true })
+  scores: Partial<Record<Category, number>> | null;
+
+  @Column({ type: 'real', nullable: true })
+  total: number | null;
+
   @CreateDateColumn({ name: 'submitted_at', type: 'timestamptz' })
   submittedAt: Date;
 

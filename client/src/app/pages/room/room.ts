@@ -8,14 +8,15 @@ import {
 import { Auth }                   from '@/app/services/auth';
 import { Realtime }               from '@/app/services/realtime';
 import { RoomApi, RoomDetails }   from '@/app/services/room-api';
-import { Round, RoundApi }        from '@/app/services/round-api';
+import { Round, RoundApi, RoundResult } from '@/app/services/round-api';
 import { NgbModal, NgbModalRef }  from '@ng-bootstrap/ng-bootstrap';
 import { LetterCard }             from '@/app/components/letter-card/letter-card';
 import { AnswerSheet }            from '@/app/components/answer-sheet/answer-sheet';
+import { RoundResults }           from '@/app/components/round-results/round-results';
 
 @Component({
   selector: 'app-room',
-  imports: [TranslatePipe, LetterCard, AnswerSheet],
+  imports: [TranslatePipe, LetterCard, AnswerSheet, RoundResults],                        
   templateUrl: './room.html',
 })
 export class Room implements OnInit, OnDestroy {
@@ -36,6 +37,7 @@ export class Room implements OnInit, OnDestroy {
   protected readonly confirmingDelete = signal(false);
   protected readonly confirmingAbort  = signal(false);
   protected readonly round            = signal<Round | null>(null);
+  protected readonly results          = signal<RoundResult[]>([]);                        
   protected readonly errorCode        = signal<string | null>(null);
   protected readonly actionError      = signal<string | null>(null);
   protected readonly room             = signal<RoomDetails | null>(null);
@@ -46,8 +48,8 @@ export class Room implements OnInit, OnDestroy {
   protected readonly hasSubmitted     = computed(() => this.submittedIds().includes(this.myId() ?? ''));
   protected readonly spinnerName      = computed(() => {
     const spinnerId = this.round()?.spinnerId;
-      return this.room()?.members.find((m) => m.id === spinnerId)?.username ?? '';
-    });
+    return this.room()?.members.find((m) => m.id === spinnerId)?.username ?? '';
+  });
 
   constructor() {
     effect(() => {
@@ -65,6 +67,12 @@ export class Room implements OnInit, OnDestroy {
         this.spinModalRef.close();
         this.spinModalRef = null;
       }
+    });
+
+    
+    effect(() => {
+      if (this.round()?.status === 'finished') this.loadResults();
+      else this.results.set([]);
     });
   }
 
@@ -84,6 +92,11 @@ export class Room implements OnInit, OnDestroy {
   });
 
   protected readonly isMyTurn = computed(() => this.nextSpinnerId() === this.auth.user()?.id);
+
+  
+  private loadResults() {
+    this.roundApi.results(this.code()).subscribe((results) => this.results.set(results));
+  }
   
   protected async copyLink() {
     await navigator.clipboard.writeText(this.inviteLink());
@@ -156,7 +169,11 @@ export class Room implements OnInit, OnDestroy {
         this.realtime.emit('room:enter', this.code());
         this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
       }),
-      this.realtime.on<{ submittedIds: string[] }>('round:progress', ({ submittedIds }) => this.submittedIds.set(submittedIds)),
+      
+      this.realtime.on<{ submittedIds: string[] }>('round:progress', ({ submittedIds }) => {
+        this.submittedIds.set(submittedIds);
+        if (this.round()?.status === 'finished') this.loadResults();
+      }),
       this.realtime.on<Round>('round:finished', (round) => {
         if (!this.hasSubmitted()) {
           const values = this.answerSheet()?.values();

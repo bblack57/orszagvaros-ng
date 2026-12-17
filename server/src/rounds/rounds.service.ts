@@ -4,6 +4,7 @@ import { RoomStatus }                   from '@/rooms/room.entity';
 import { RoomsService }                 from '@/rooms/rooms.service';
 import { RoomsGateway }                 from '@/rooms/rooms.gateway';
 import { Round, RoundStatus }           from '@/rounds/round.entity';
+import { ScoringService }               from '@/rounds/scoring.service';
 import { Letter, LettersService }       from '@/letters/letters.service';
 import { RoundAnswer }                  from '@/rounds/round-answer.entity';
 import { CATEGORIES, Category }         from '@/categories/categories.service';
@@ -18,6 +19,7 @@ export class RoundsService {
     private readonly roomsService: RoomsService,
     private readonly roomsGateway: RoomsGateway,
     private readonly lettersService: LettersService,
+    private readonly scoringService: ScoringService,
   ) {}
 
   private async nextSpinnerId(roomId: string, code: string, memberIds: string[]): Promise<string | null> {
@@ -46,7 +48,18 @@ export class RoundsService {
     round.status  = RoundStatus.Finished;
     round.endedAt = new Date();
     await this.roomsService.setStatus(round.roomId, RoomStatus.Lobby);
-    return this.roundsRepo.save(round);
+    const saved = await this.roundsRepo.save(round);
+    await this.scoreRound(saved);
+    return saved;
+  }
+
+  async scoreRound(round: Round): Promise<void> {
+    const room    = await this.roomsService.getById(round.roomId);
+    const answers = await this.answersRepo.findBy({ roundId: round.id });
+    const results = this.scoringService.score(round.letter ?? '', room.language, answers);
+
+    for (const r of results)
+      await this.answersRepo.update({ roundId: round.id, userId: r.userId }, { scores: r.scores, total: r.total });
   }
 
   async spin(code: string, userId: string): Promise<Round> {
@@ -97,6 +110,28 @@ export class RoundsService {
     return this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
   }
 
+  async results(code: string, userId: string) {
+    const room  = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    const round = await this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
+
+    if (!round || round.status !== RoundStatus.Finished)
+      return [];
+
+    const answers = await this.answersRepo.find({
+      where: room.hostId === userId ? { roundId: round.id } : { roundId: round.id, userId },
+      relations: { user: true },
+      order: { total: 'DESC' },
+    });
+
+    return answers.map((a) => ({
+      userId:   a.userId,
+      username: a.user.username,
+      answers:  a.answers,
+      scores:   a.scores ?? {},
+      total:    a.total ?? 0,
+    }));
+  }
+
   async submit(code: string, userId: string, raw: Record<string, unknown>) {
     const room  = await this.roomsService.getForMember(code.toUpperCase(), userId);
     const round = await this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
@@ -120,6 +155,9 @@ export class RoundsService {
         finished = true;
       }
     }
+
+    if (round.status === RoundStatus.Finished && !finished)
+      await this.scoreRound(round);
 
     return { round, submittedIds, finished };
   }

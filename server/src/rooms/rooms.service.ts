@@ -88,6 +88,13 @@ export class RoomsService {
     }));
   }
 
+  async getById(id: string): Promise<Room> {
+    const room = await this.roomsRepo.findOneBy({ id });
+    if (!room)
+      throw new NotFoundException({ code: 'ROOM_NOT_FOUND' });
+    return room;
+  }
+
   async leave(code: string, userId: string): Promise<void> {
     const room = await this.roomsRepo.findOneBy({ code });
     if (!room) 

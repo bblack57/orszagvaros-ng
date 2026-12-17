@@ -110,6 +110,12 @@
     </div>
   }
 
+  @if (results().length) {
+    <div class="mb-3">
+      <app-round-results [results]="results()" [myId]="myId() ?? null" />
+    </div>
+  }
+
   <ng-template #spinModal>
     <div class="modal-header">
       <h2 class="modal-title h5">{{ 'round.spinningBy' | translate: { name: spinnerName() } }}</h2>

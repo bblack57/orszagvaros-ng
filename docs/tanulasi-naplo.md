@@ -662,3 +662,20 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 2. Controller `current/abort` (204) – elsőre: hiányzó `await`, fordított paraméterek, `roundsService` a `roomsGateway` helyett, `emitToRound` elírás. Javítás után a fájlban mégis a régi sor maradt → próbán `ROOM_NOT_FOUND` és a szerver leállt (elkapatlan Promise-hiba) → javítva.
 3. Kliens: `RoundApi.abort`, `confirmingAbort`, `abort()`, `round:aborted` → `current()` újratöltés; `room.html` teljes fájl: 5 host-gomb `col-md`-vel, megerősítés a lobbyban és a modalban.
 4. Próba: megszakítás pörgés közben (modalból) és kör közben ✓
+
+---
+
+## Lecke 35 – Automatikus pontozás és eredménylista (2026-12-17)
+
+**Béla célja:** minél hamarabb működő játék → pontozás. Döntések: *forduló* = egy pörgetés, *kör* = hosttól hostig; a játék nyelve szobánként (`language`, alapértelmezés `hu`); a régi program ellenőrzésének áttekintése (API-k, csak pontos egyezés, hibánál „mindent elfogad”) → később AI. Béla: csak a saját válaszok látszódjanak → a host mindenkit lát (a 36. leckében ő jelöl érvénytelent), a többiek csak magukat; a hostnál is csak a pontozás lezárásáig (36.). A fejléc egyszer: Béla mintája (első `li` a fejléc, a többit a ciklus).
+
+**Amit csináltunk:**
+1. Entitások (`rooms.language`, `round_answers.scores/total`) + migráció (az SQL átnézve).
+2. `ScoringService` (kettős betű szabály, „Nagykanizsa” egyben – nincs hiba).
+3. `finishRound` → `scoreRound`; elsőre `getDetails` → TS2339 (az én hibám: rossz metódust írtam) → `getById` a `RoomsService`-ben.
+4. Béla: összezavar a `rooms`/`rounds` → tisztázva (szoba / forduló).
+5. Proxy `ECONNREFUSED` sorok → `transports: ['websocket']`, `reconnectionDelayMax`; csak akkor jönnek, ha a szerver épp áll (pl. `--watch` újraindulás).
+6. Késve beérkező válasz → újrapontozás (`&& !finished` elsőre kimaradt).
+7. `results()` + `GET current/results` (curl ✓), kliens `RoundResult`, `round-results` komponens, `room.ts`/`room.html` bekötés; aztán szerveroldali szűrés, rács-elrendezés, `round.player`.
+8. „kör” → „forduló” a `hu.json`-ban (a szabályoldal tartalmát később átírjuk).
+9. Próba Bélával és Yodával ✓

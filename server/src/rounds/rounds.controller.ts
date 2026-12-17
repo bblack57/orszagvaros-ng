@@ -68,6 +68,11 @@ export class RoundsController {
     return round ? this.toDto(round) : null;
   }
 
+  @Get('current/results')
+  results(@CurrentUserId() userId: string, @Param('code') code: string) {
+    return this.roundsService.results(code, userId);
+  }
+
   private toDto(round: Round) {
     return { id: round.id, number: round.number, spinnerId: round.spinnerId, letter: round.letter, status: round.status };
   }

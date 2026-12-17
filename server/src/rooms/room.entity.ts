@@ -7,6 +7,8 @@ export enum RoomStatus {
   Finished  = 'finished',
 }
 
+export type GameLanguage = 'hu' | 'en';
+
 @Entity('rooms')
 export class Room {
   @PrimaryGeneratedColumn('uuid')
@@ -27,6 +29,9 @@ export class Room {
 
   @Column({ type: 'enum', enum: RoomStatus, default: RoomStatus.Lobby })
   status: RoomStatus;
+
+  @Column({ type: 'varchar', length: 5, default: 'hu' })
+  language: GameLanguage;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
