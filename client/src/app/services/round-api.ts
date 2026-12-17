@@ -10,6 +10,7 @@ export interface Round {
   spinnerId: string;
   letter: string | null;
   status: RoundStatus;
+  scoredAt: string | null;
 }
 
 // egyezzen: server/src/rounds/rounds.service.ts → results()
@@ -19,6 +20,7 @@ export interface RoundResult {
   answers:  Record<string, string>;
   scores:   Record<string, number>;
   total:    number;
+  overrides: Record<string, boolean>;
 }
 
 @Service()
@@ -51,6 +53,14 @@ export class RoundApi {
 
   abort(code: string) {
     return this.http.post<void>(`/api/rooms/${code}/rounds/current/abort`, {});
+  }
+
+  setVerdict(code: string, userId: string, category: string, valid: boolean | null) {
+    return this.http.patch<void>(`/api/rooms/${code}/rounds/current/answers/${userId}`, { category, valid });
+  }
+
+  closeScoring(code: string) {
+    return this.http.post<Round>(`/api/rooms/${code}/rounds/current/close`, {});
   }
   
 }

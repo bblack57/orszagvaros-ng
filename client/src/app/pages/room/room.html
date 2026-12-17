@@ -112,7 +112,15 @@
 
   @if (results().length) {
     <div class="mb-3">
-      <app-round-results [results]="results()" [myId]="myId() ?? null" />
+      <app-round-results [results]="results()" [myId]="myId() ?? null"
+                         [editable]="canScore()" (verdict)="setVerdict($event)" />
+      @if (canScore()) {
+        <div class="text-end mt-2">
+          <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-4" (click)="closeScoring()">
+            {{ 'round.closeScoring' | translate }}
+          </button>
+        </div>
+      }
     </div>
   }
 

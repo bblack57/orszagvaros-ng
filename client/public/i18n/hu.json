@@ -41,7 +41,10 @@
     "ROUND_IN_PROGRESS": "Már folyik egy forduló.",
     "NO_SPINNING_ROUND": "Nincs pörgő forduló, amit meg lehetne állítani.",
     "NO_ACTIVE_ROUND": "Nincs folyamatban lévő forduló.",
-    "ALREADY_SUBMITTED": "Már beküldted a válaszaidat."
+    "ALREADY_SUBMITTED": "Már beküldted a válaszaidat.",
+    "SCORING_NOT_CLOSED": "Előbb a hostnak le kell zárnia az előző forduló pontozását.",
+    "NO_OPEN_SCORING": "Nincs nyitott pontozás.",
+    "ANSWER_NOT_FOUND": "Ez a válasz nem található."
   },
   "room": {
     "title": "Szoba",
@@ -82,7 +85,8 @@
     "results": "A forduló eredménye",
     "total": "Összesen",
     "player": "Játékos",
-    "ready": "Kész vagyok"
+    "ready": "Kész vagyok",
+    "closeScoring": "Pontozás lezárása"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",

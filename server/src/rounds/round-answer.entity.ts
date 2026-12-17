@@ -28,6 +28,9 @@ export class RoundAnswer {
   @Column({ type: 'real', nullable: true })
   total: number | null;
 
+  @Column({ type: 'jsonb', default: {} })
+  overrides: Partial<Record<Category, boolean>>;
+
   @CreateDateColumn({ name: 'submitted_at', type: 'timestamptz' })
   submittedAt: Date;
 

@@ -57,7 +57,8 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 5. **Valós idő:** WebSocket Gateway, hitelesítés, élő játékoslista, kilépés/törlés élőben, online állapot a lobbyban ✓ (Lecke 25–28). Később: a „Szobáim” aktivitás-színei (success: játszanak = `playing`, warning: nem) – a 6. fázis után; a listában a tagok és ki van online – asztali gépen egér fölé vitelre, mobilon hosszan nyomva
 6. **Kör-életciklus:** pörgetés, a három kör-mód, beküldés és zárolás
 7. **Ellenőrzés és pontozás:** normalizálás, cache, AI-validátor, háttér-ellenőrzés beküldéskor, host-felülbírálás, eredménytábla
-7½. **Közös csomag (`shared/`, npm workspaces) – a deploy előtt:** a kliens és a szerver közös típusai és listái egy helyen (kör- és szobaállapotok, a válaszok formája, kategóriák, betűk). Addig a kliensen minden duplikált típus fölött megjegyzés: `// egyezzen: server/…`.
+7½. **Online csevegés a szobában – a deploy előtt** (döntés 2026-12-17: egy online játéknál fontosabb, mint a közös csomag): szöveges üzenetek a meglévő Socket.IO kapcsolaton.
+   *A közös csomag (`shared/`, npm workspaces) később, a deploy után* – a deployt nem akadályozza; addig a kliensen minden duplikált típus fölött `// egyezzen: server/…` megjegyzés.
 8. **Deploy:** Dockerfile-ok, Railway, env változók, migráció élesben, domainek és DNS
 
 ## A kör szabályai (döntések, 2026-12-16)
@@ -71,7 +72,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 ## Pontozás és ellenőrzés (döntések, 2026-12-17)
 - **Elnevezés a felületen:** *forduló* = egy pörgetés (kódban `round`); *kör* = amíg mindenki egyszer pörgetett (hosttól hostig).
 - **Lépcsők:** (35) automatikus pontozás a forduló lezárásakor + eredménylista a válaszlap helyén → (36) a host érvénytelennek jelölhet egy választ (újraszámolás) → (37–38) **AI-ellenőrzés előrehozva, a deploy elé**: ugyanazt jelöli, mint a host, a host felülbírálhatja; egy kérés/forduló, gyorsítótár az adatbázisban → később: a teljes kör összesítője (ki volt a legjobb).
-- **Ki mit lát az eredménynél (35):** a host mindenki válaszát (a 36. leckében ő jelöl érvénytelent), a többiek csak a sajátjukat – a szerver szűr. A hostnál is csak a pontozás lezárásáig (36.). Az automatikus pontozás és az eredménylista kész (35 ✓).
+- **Ki mit lát az eredménynél (35):** a host mindenki válaszát (a 36. leckében ő jelöl érvénytelent), a többiek csak a sajátjukat – a szerver szűr. A hostnál is csak a pontozás lezárásáig (36.). Az automatikus pontozás és az eredménylista kész (35 ✓). A host érvénytelenítése és a pontozás lezárása kész (36 ✓): `overrides` (jsonb), `scored_at`; pörgetés csak lezárás után; színek: 1 success, 0,5 info, 0 secondary, érvénytelen danger.
 - **Automatikus szabályok:** üres / nem a betűvel kezdődik → 0 (magyarul a „C ≠ CS” szabály is), ismétlődő (kisbetűsítve, szóközök rendezve) → 0,5, egyedi → 1.
 - **A játék nyelve:** a szoba `language` beállítása (`hu` / `en`, alapértelmezés `hu`) – mindenki ezen a nyelven válaszol („Egyiptom” / „Egypt”). Ettől függ: a betűlista (magyar kettős betűk / A–Z), a betű-szabály, az AI-ellenőrzés nyelve. A választó a felületen az angol fordítással jön.
 - **A régi program tanulságai** (RestCountries, Nominatim, Wikidata): csak pontos egyezés, kategóriánként eltérő szigor, sok lassú kérés (rate limit, időtúllépés), hibánál „mindent elfogad”, memóriabeli gyorsítótár, rossz betű-ellenőrzés (C/CS, A/Á).

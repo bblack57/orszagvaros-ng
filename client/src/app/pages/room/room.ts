@@ -12,7 +12,7 @@ import { Round, RoundApi, RoundResult } from '@/app/services/round-api';
 import { NgbModal, NgbModalRef }  from '@ng-bootstrap/ng-bootstrap';
 import { LetterCard }             from '@/app/components/letter-card/letter-card';
 import { AnswerSheet }            from '@/app/components/answer-sheet/answer-sheet';
-import { RoundResults }           from '@/app/components/round-results/round-results';
+import { RoundResults, Verdict }  from '@/app/components/round-results/round-results';
 
 @Component({
   selector: 'app-room',
@@ -93,6 +93,8 @@ export class Room implements OnInit, OnDestroy {
 
   protected readonly isMyTurn = computed(() => this.nextSpinnerId() === this.auth.user()?.id);
 
+  protected readonly canScore = computed(() =>
+    this.isHost() && this.round()?.status === 'finished' && !this.round()?.scoredAt);
   
   private loadResults() {
     this.roundApi.results(this.code()).subscribe((results) => this.results.set(results));
@@ -155,6 +157,20 @@ export class Room implements OnInit, OnDestroy {
     });
   }
 
+    protected setVerdict(v: Verdict) {
+    this.actionError.set(null);
+    this.roundApi.setVerdict(this.code(), v.userId, v.category, v.valid).subscribe({
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
+  protected closeScoring() {
+    this.actionError.set(null);
+    this.roundApi.closeScoring(this.code()).subscribe({
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
   ngOnInit() {
     this.realtime.connect();
     this.unsubscribers.push(
@@ -185,6 +201,8 @@ export class Room implements OnInit, OnDestroy {
         this.submittedIds.set([]);
         this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
       }),
+      this.realtime.on('round:rescored', () => this.loadResults()),
+      this.realtime.on<Round>('round:scored', (round) => this.round.set(round)),
     );
     this.realtime.emit('room:enter', this.code());
     this.roomApi.get(this.code()).subscribe({

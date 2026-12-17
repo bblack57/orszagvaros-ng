@@ -36,14 +36,17 @@ export class Round {
 
   @Column({ type: 'enum', enum: RoundStatus, enumName: 'round_status', default: RoundStatus.Spinning })
   status: RoundStatus;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
+  
   @Column({ name: 'started_at', type: 'timestamptz', nullable: true })
   startedAt: Date | null;
-
+  
   @Column({ name: 'ended_at', type: 'timestamptz', nullable: true })
   endedAt: Date | null;
+  
+  @Column({ name: 'scored_at', type: 'timestamptz', nullable: true })
+  scoredAt: Date | null;
+  
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt: Date;
 
 }

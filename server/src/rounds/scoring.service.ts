@@ -7,6 +7,7 @@ const HU_DIGRAPHS = ['dzs', 'cs', 'dz', 'gy', 'ly', 'ny', 'sz', 'ty', 'zs'];
 export interface ScoringInput {
   userId: string;
   answers: Partial<Record<Category, string>>;
+  overrides?: Partial<Record<Category, boolean>>;
 }
 
 export interface ScoringResult {
@@ -21,9 +22,8 @@ export class ScoringService {
     const counts = new Map<string, number>();
     for (const row of rows)
       for (const c of CATEGORIES) {
-        const value = row.answers[c] ?? '';
-        if (this.isValid(value, letter, language)) {
-          const key = `${c}|${this.normalize(value)}`;
+        if (this.accepted(row, c, letter, language)) {
+          const key = `${c}|${this.normalize(row.answers[c] ?? '')}`;
           counts.set(key, (counts.get(key) ?? 0) + 1);
         }
       }
@@ -32,15 +32,20 @@ export class ScoringService {
       const scores: Partial<Record<Category, number>> = {};
       let total = 0;
       for (const c of CATEGORIES) {
-        const value = row.answers[c] ?? '';
         let points = 0;
-        if (this.isValid(value, letter, language))
-          points = (counts.get(`${c}|${this.normalize(value)}`) ?? 0) > 1 ? 0.5 : 1;
+        if (this.accepted(row, c, letter, language))
+          points = (counts.get(`${c}|${this.normalize(row.answers[c] ?? '')}`) ?? 0) > 1 ? 0.5 : 1;
         scores[c] = points;
         total += points;
       }
       return { userId: row.userId, scores, total };
     });
+  }
+
+  private accepted(row: ScoringInput, c: Category, letter: string, language: GameLanguage): boolean {
+    const value = row.answers[c] ?? '';
+    if (!value.trim()) return false;
+    return row.overrides?.[c] ?? this.isValid(value, letter, language);
   }
 
   private normalize(value: string): string {

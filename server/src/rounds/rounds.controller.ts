@@ -1,9 +1,10 @@
-import { RoundsService }  from '@/rounds/rounds.service';
-import { RoomsGateway }   from '@/rooms/rooms.gateway';
-import { Round }          from '@/rounds/round.entity';
-import { CurrentUserId }  from '@/auth/current-user-id.decorator';
+import { RoomsGateway }     from '@/rooms/rooms.gateway';
+import { Round }            from '@/rounds/round.entity';
+import { RoundsService }    from '@/rounds/rounds.service';
+import { SetVerdictDto }    from '@/rounds/dto/set-verdict.dto';
 import { SubmitAnswersDto } from '@/rounds/dto/submit-answers.dto';
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { CurrentUserId }    from '@/auth/current-user-id.decorator';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 
 @Controller('rooms/:code/rounds')
 export class RoundsController {
@@ -73,8 +74,31 @@ export class RoundsController {
     return this.roundsService.results(code, userId);
   }
 
+  @Patch('current/answers/:userId')
+  @HttpCode(204)
+  async setVerdict(
+    @CurrentUserId() userId: string,
+    @Param('code') code: string,
+    @Param('userId') targetId: string,
+    @Body() dto: SetVerdictDto,
+  ): Promise<void> {
+    await this.roundsService.setVerdict(code, userId, targetId, dto.category, dto.valid);
+    this.roomsGateway.emitToRoom(code.toUpperCase(), 'round:rescored');
+  }
+
+  @Post('current/close')
+  @HttpCode(200)
+  async closeScoring(@CurrentUserId() userId: string, @Param('code') code: string) {
+    const round = await this.roundsService.closeScoring(code, userId);
+    this.roomsGateway.emitToRoom(code.toUpperCase(), 'round:scored', this.toDto(round));
+    return this.toDto(round);
+  }
+
   private toDto(round: Round) {
-    return { id: round.id, number: round.number, spinnerId: round.spinnerId, letter: round.letter, status: round.status };
+    return {
+      id: round.id, number: round.number, spinnerId: round.spinnerId,
+      letter: round.letter, status: round.status, scoredAt: round.scoredAt,
+    };
   }
 
 }

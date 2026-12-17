@@ -8,7 +8,7 @@ import { ScoringService }               from '@/rounds/scoring.service';
 import { Letter, LettersService }       from '@/letters/letters.service';
 import { RoundAnswer }                  from '@/rounds/round-answer.entity';
 import { CATEGORIES, Category }         from '@/categories/categories.service';
-import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 
 @Injectable()
@@ -72,6 +72,14 @@ export class RoundsService {
     if (inProgress)
       throw new ConflictException({ code: 'ROUND_IN_PROGRESS' });
 
+    const unscored = await this.roundsRepo.existsBy({
+      roomId: room.id,
+      status: RoundStatus.Finished,
+      scoredAt: IsNull(),
+    });
+    if (unscored)
+      throw new ConflictException({ code: 'SCORING_NOT_CLOSED' });
+
     const spinnerId = await this.nextSpinnerId(room.id, room.code, room.members.map((m) => m.id));
     if (spinnerId !== userId)
       throw new ForbiddenException({ code: 'NOT_YOUR_TURN' });
@@ -118,7 +126,7 @@ export class RoundsService {
       return [];
 
     const answers = await this.answersRepo.find({
-      where: room.hostId === userId ? { roundId: round.id } : { roundId: round.id, userId },
+      where: room.hostId === userId && !round.scoredAt ? { roundId: round.id } : { roundId: round.id, userId },
       relations: { user: true },
       order: { total: 'DESC' },
     });
@@ -129,6 +137,7 @@ export class RoundsService {
       answers:  a.answers,
       scores:   a.scores ?? {},
       total:    a.total ?? 0,
+      overrides: a.overrides,
     }));
   }
 
@@ -187,6 +196,37 @@ export class RoundsService {
 
     await this.roundsRepo.delete({ id: round.id });
     await this.roomsService.setStatus(room.id, RoomStatus.Lobby);
+  }
+
+  private async scoringRound(code: string, userId: string): Promise<Round> {
+    const room = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    if (room.hostId !== userId)
+      throw new ForbiddenException({ code: 'ROOM_HOST_ONLY' });
+
+    const round = await this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
+    if (!round || round.status !== RoundStatus.Finished || round.scoredAt)
+      throw new ConflictException({ code: 'NO_OPEN_SCORING' });
+    return round;
+  }
+
+  async setVerdict(code: string, userId: string, targetId: string, category: Category, valid: boolean | null): Promise<void> {
+    const round  = await this.scoringRound(code, userId);
+    const answer = await this.answersRepo.findOneBy({ roundId: round.id, userId: targetId });
+    if (!answer)
+      throw new NotFoundException({ code: 'ANSWER_NOT_FOUND' });
+
+    const overrides = { ...answer.overrides };
+    if (valid === null) delete overrides[category];
+    else overrides[category] = valid;
+
+    await this.answersRepo.update({ roundId: round.id, userId: targetId }, { overrides });
+    await this.scoreRound(round);
+  }
+
+  async closeScoring(code: string, userId: string): Promise<Round> {
+    const round = await this.scoringRound(code, userId);
+    round.scoredAt = new Date();
+    return this.roundsRepo.save(round);
   }
 
 }

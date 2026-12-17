@@ -1,7 +1,13 @@
 import { TranslatePipe }              from '@ngx-translate/core';
-import { Component, inject, input, signal } from '@angular/core';
-import { RoundResult }                from '@/app/services/round-api';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { CategoryApi }                from '@/app/services/category-api';
+import { RoundResult }                from '@/app/services/round-api';
+
+export interface Verdict {
+  userId:   string;
+  category: string;
+  valid:    boolean | null;
+}
 
 @Component({
   selector: 'app-round-results',
@@ -11,13 +17,32 @@ import { CategoryApi }                from '@/app/services/category-api';
 export class RoundResults {
   private readonly categoryApi = inject(CategoryApi);
 
-  readonly results = input.required<RoundResult[]>();
-  readonly myId    = input<string | null>(null);
+  readonly results  = input.required<RoundResult[]>();
+  readonly myId     = input<string | null>(null);
+  readonly editable = input(false);
+  readonly verdict  = output<Verdict>();
 
   protected readonly categories = signal<string[]>([]);
 
   constructor() {
     this.categoryApi.getAll().subscribe((categories) => this.categories.set(categories));
+  }
+
+  protected rejected(r: RoundResult, c: string): boolean {
+    return r.overrides[c] === false;
+  }
+
+  protected cellClass(r: RoundResult, c: string): string {
+    if (this.rejected(r, c)) return 'text-bg-danger';
+    const points = r.scores[c] ?? 0;
+    if (points === 1)   return 'text-bg-success';
+    if (points === 0.5) return 'text-bg-info';
+        return 'text-bg-secondary';;
+  }
+
+  protected toggle(r: RoundResult, c: string) {
+    if (!this.editable() || !r.answers[c]) return;
+    this.verdict.emit({ userId: r.userId, category: c, valid: this.rejected(r, c) ? null : false });
   }
 
 }

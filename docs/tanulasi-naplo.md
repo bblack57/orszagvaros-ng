@@ -679,3 +679,18 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 7. `results()` + `GET current/results` (curl ✓), kliens `RoundResult`, `round-results` komponens, `room.ts`/`room.html` bekötés; aztán szerveroldali szűrés, rács-elrendezés, `round.player`.
 8. „kör” → „forduló” a `hu.json`-ban (a szabályoldal tartalmát később átírjuk).
 9. Próba Bélával és Yodával ✓
+
+---
+
+## Lecke 36 – A host érvénytelenít, pontozás lezárása (2026-12-17)
+
+**Döntések:** Béla kérdése: hány lecke van még? → becslés: 36, 37–38 AI, csevegés, deploy. A `shared/` csomag a deploy utánra, helyette online csevegés a deploy előtt (egy online játéknál fontosabb); utána funkciónként fejlesztjük, közben más projekt is lesz. Cél: holnapra csak a csevegés és a deploy maradjon. A 36. terve elfogadva: jelölés kattintással, újrapontozás, „Pontozás lezárása”, pörgetés csak utána.
+
+**Amit csináltunk:**
+1. `overrides` (jsonb, `{}`) és `scoredAt` oszlop; migráció – Béla kérésére futtatás előtt ellenőrizve; kézzel hozzáadott `UPDATE` a régi fordulókra.
+2. `ScoringService.accepted()` (`??`: a host döntése előbb).
+3. `RoundsService`: `scoringRound`, `setVerdict`, `closeScoring`, `spin` tiltás, `results` szűrés; az `overrides` a válaszba – ezt én hagytam ki elsőre.
+4. `SetVerdictDto` – hiba: `import type` kell a `Category`-hoz (`isolatedModules` + `emitDecoratorMetadata`); Béla kérdése: egy sorban? → `import { CATEGORIES, type Category }`.
+5. Controller: `PATCH current/answers/:userId`, `POST current/close`, `toDto` + `scoredAt`; curl ✓.
+6. Kliens: `round-api`; `round-results` (`editable`, `verdict`); Béla ötletei: áthúzás helyett `text-bg-danger`, és színek pontonként (1 success, 0,5 info, 0 secondary) → `cellClass()`; `room.ts` – a `Round.scoredAt` kimaradt a 8. lépésből → TS-hiba, pótolva; `room.html`, `hu.json`.
+7. Próba Bélával és Yodával ✓
