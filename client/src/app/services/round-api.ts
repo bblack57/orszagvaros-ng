@@ -27,5 +27,13 @@ export class RoundApi {
   stop(code: string) {
     return this.http.post<Round>(`/api/rooms/${code}/rounds/current/stop`, {});
   }
+
+  submit(code: string, answers: Record<string, string>) {
+    return this.http.post<{ submittedIds: string[] }>(`/api/rooms/${code}/rounds/current/answers`, { answers });
+  }
+
+  finish(code: string) {
+    return this.http.post<Round>(`/api/rooms/${code}/rounds/current/finish`, {});
+  }
   
 }

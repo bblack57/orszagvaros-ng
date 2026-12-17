@@ -21,6 +21,9 @@ $web-font-path: false;
   width: 5rem;
 }
 
+.list-group-item {
+  padding: 5px 7px;
+}
 @media (min-width: 768px) {
   .card-grid {
     grid-template-columns: repeat(2, 336px);

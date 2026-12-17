@@ -1,6 +1,6 @@
 import { TranslatePipe }  from '@ngx-translate/core';
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { CategoryApi }    from '@/app/services/category-api';
 
 @Component({
@@ -11,7 +11,9 @@ import { CategoryApi }    from '@/app/services/category-api';
 export class AnswerSheet {
   private readonly categoryApi = inject(CategoryApi);
 
-  readonly letter = input.required<string>();
+  readonly submitted      = input(false);
+  readonly letter         = input.required<string>();
+  readonly submitAnswers  = output<Record<string, string>>();
 
   protected readonly categories = signal<string[]>([]);
   protected readonly form = new FormRecord<FormControl<string>>({});
@@ -29,6 +31,19 @@ export class AnswerSheet {
       for (const c of this.categories())
         this.form.controls[c].setValue(start);
     });
+
+    effect(() => {
+      if (this.submitted()) this.form.disable();
+      else this.form.enable();
+    });
+  }
+
+  values(): Record<string, string> {
+    return this.form.getRawValue();
+  }
+
+  protected submit() {
+    this.submitAnswers.emit(this.values());
   }
 
 }

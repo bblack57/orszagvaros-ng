@@ -2,7 +2,8 @@ import { RoundsService }  from '@/rounds/rounds.service';
 import { RoomsGateway }   from '@/rooms/rooms.gateway';
 import { Round }          from '@/rounds/round.entity';
 import { CurrentUserId }  from '@/auth/current-user-id.decorator';
-import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { SubmitAnswersDto } from '@/rounds/dto/submit-answers.dto';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 
 @Controller('rooms/:code/rounds')
 export class RoundsController {
@@ -24,6 +25,31 @@ export class RoundsController {
   async stop(@CurrentUserId() userId: string, @Param('code') code: string) {
     const round = await this.roundsService.stop(code, userId);
     this.roomsGateway.emitToRoom(code.toUpperCase(), 'round:started', this.toDto(round));
+    return this.toDto(round);
+  }
+
+  @Post('current/answers')
+  @HttpCode(200)
+  async submit(@CurrentUserId() userId: string, @Param('code') code: string, @Body() dto: SubmitAnswersDto) {
+    const roomCode = code.toUpperCase();
+    const { round, submittedIds, finished } = await this.roundsService.submit(code, userId, dto.answers);
+
+    this.roomsGateway.emitToRoom(roomCode, 'round:progress', { submittedIds });
+    if (finished) {
+      this.roomsGateway.emitToRoom(roomCode, 'round:finished', this.toDto(round));
+      await this.roomsGateway.notifyUpdated(roomCode);
+    }
+    return { submittedIds };
+  }
+
+  @Post('current/finish')
+  @HttpCode(200)
+  async finish(@CurrentUserId() userId: string, @Param('code') code: string) {
+    const roomCode = code.toUpperCase();
+    const round = await this.roundsService.finish(code, userId);
+
+    this.roomsGateway.emitToRoom(roomCode, 'round:finished', this.toDto(round));
+    await this.roomsGateway.notifyUpdated(roomCode);
     return this.toDto(round);
   }
 

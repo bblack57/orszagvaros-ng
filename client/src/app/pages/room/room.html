@@ -31,6 +31,7 @@
             @for (m of r.members; track m.id) {
               <li class="list-group-item list-group-item-{{ m.id === r.hostId ? 'success' : 'info' }} {{ r.onlineIds && !r.onlineIds.includes(m.id) ? 'opacity-50' : '' }}">
                 {{ m.username }}
+                @if (round()?.status === 'playing' && submittedIds().includes(m.id)) { ✓ }
               </li>
             }
           </ul>
@@ -38,8 +39,14 @@
           <p class="small text-body-secondary mt-3 mb-0">
             @switch (round()?.status) {
               @case ('spinning') { {{ 'round.spinningBy' | translate: { name: spinnerName() } }} }
-              @case ('playing')  { {{ 'round.playing' | translate: { number: round()?.number } }} }
-              @default           { {{ (isMyTurn() ? 'round.yourTurn' : 'round.waiting') | translate }} }
+              @case ('playing') {
+                @if (hasSubmitted()) {
+                  {{ 'round.submitted' | translate: { done: submittedIds().length, total: r.onlineIds?.length ?? r.members.length } }}
+                } @else {
+                  {{ 'round.playing' | translate: { number: round()?.number } }}
+                }
+              }
+              @default { {{ (isMyTurn() ? 'round.yourTurn' : 'round.waiting') | translate }} }
             }
           </p>
 
@@ -56,18 +63,21 @@
 
         <div class="card-footer">
           <div class="row g-2">
-            <div class="col-6 col-md-4">
+            <div class="col-6 col-md-3">
               <button type="button" class="btn btn-outline-info btn-sm w-100" [disabled]="!isMyTurn() || round()?.status === 'spinning' || round()?.status === 'playing'" (click)="spin()">{{ 'round.spin' | translate }}</button>
             </div>
             @if (isHost()) {
-              <div class="col-6 col-md-4">
+              <div class="col-6 col-md-3">
+                <button type="button" class="btn btn-outline-warning btn-sm w-100" [disabled]="round()?.status !== 'playing'" (click)="finish()">{{ 'round.finish' | translate }}</button>
+              </div>
+              <div class="col-6 col-md-3">
                 <button type="button" class="btn btn-outline-primary btn-sm w-100" (click)="copyLink()">{{ (copied() ? 'room.copied' : 'room.copy') | translate }}</button>
               </div>
-              <div class="col-12 col-md-4">
+              <div class="col-6 col-md-3">
                 <button type="button" class="btn btn-outline-danger btn-sm w-100" (click)="confirmingDelete.set(true)">{{ 'room.delete' | translate }}</button>
               </div>
             } @else {
-              <div class="col-6 col-md-4">
+              <div class="col-6 col-md-3">
                 <button type="button" class="btn btn-outline-danger btn-sm w-100" (click)="leave()">{{ 'room.leave' | translate }}</button>
               </div>
             }
@@ -83,7 +93,7 @@
 
   @if (round()?.status === 'playing' && round()?.letter; as letter) {
     <div class="mb-3">
-      <app-answer-sheet [letter]="letter" />
+      <app-answer-sheet [letter]="letter" [submitted]="hasSubmitted()" (submitAnswers)="submit($event)" />
     </div>
   }
 

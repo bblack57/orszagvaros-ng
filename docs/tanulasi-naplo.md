@@ -635,3 +635,18 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 4. Próba ✓.
 
 **Később:** dizájn finomítása (Bélának így még nem tetszik), az „Aktuális betű” kártya esetleg kikerül a lobbyból; színek (kék háttér, sötét kártyák).
+
+---
+
+## Lecke 33 – Beküldés és a kör lezárása (2026-12-17)
+
+**Döntések:** „mindenki beküldte” = mindenki, aki épp bent van a lobbyban; a host bármikor lezárhatja, ilyenkor a be nem küldött válaszokat a kliens magától beküldi (a szerver a lezárt kör válaszát még elfogadja, ha az illető nem küldött be semmit); beküldés után a mezők letiltva, pipa a névnél, „(1/2)”.
+
+**Amit csináltunk:**
+1. `SubmitAnswersDto` (`@IsObject()`); `cleanAnswers` („ne bízz a kliensben”).
+2. `finishRound`, `submit` (`existsBy` → `ALREADY_SUBMITTED`, `every` az `onlineIds`-on, később `finished` jelző a controllernek), `finish` – elsőre a `findOneBy`-ból kimaradt a `status: Playing` és a `null`-ellenőrzés.
+3. Controller: `current/answers` (`round:progress`, utolsónál `round:finished` + `notifyUpdated`), `current/finish`.
+4. Kliens: `RoundApi.submit/finish`; `answer-sheet`: `output()`, `submitted` input → `disable()`, `values()` (`getRawValue`), „Kész vagyok” gomb; `room.ts`: `submittedIds`, `hasSubmitted`, `viewChild(AnswerSheet)`, `submit`, `finish`, WS-kezelők (kérdés: hová kerül a két új `on(...)` → a `push(...)` zárójelébe); `room.html` teljes fájlként (host 4 gombja, pipa, „Beküldve…”).
+5. Próba ✓ (mindketten beküldik; host-lezárás automatikus beküldéssel).
+
+**A 6. fázis (a kör menete) kész.**

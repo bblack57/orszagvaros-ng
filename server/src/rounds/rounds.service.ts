@@ -5,6 +5,8 @@ import { RoomsService }                 from '@/rooms/rooms.service';
 import { RoomsGateway }                 from '@/rooms/rooms.gateway';
 import { Round, RoundStatus }           from '@/rounds/round.entity';
 import { Letter, LettersService }       from '@/letters/letters.service';
+import { RoundAnswer }                  from '@/rounds/round-answer.entity';
+import { CATEGORIES, Category }         from '@/categories/categories.service';
 import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 
 
@@ -12,6 +14,7 @@ import { ConflictException, ForbiddenException, Injectable } from '@nestjs/commo
 export class RoundsService {
   constructor(
     @InjectRepository(Round) private readonly roundsRepo: Repository<Round>,
+    @InjectRepository(RoundAnswer) private readonly answersRepo: Repository<RoundAnswer>,
     private readonly roomsService: RoomsService,
     private readonly roomsGateway: RoomsGateway,
     private readonly lettersService: LettersService,
@@ -27,6 +30,23 @@ export class RoundsService {
       if (onlineIds.includes(id)) return id;
     }
     return null;
+  }
+
+  private cleanAnswers(raw: Record<string, unknown>): Partial<Record<Category, string>> {
+    const result: Partial<Record<Category, string>> = {};
+    for (const c of CATEGORIES) {
+      const value = raw[c];
+      if (typeof value === 'string')
+        result[c] = value.trim().slice(0, 50);
+    }
+    return result;
+  }
+
+  private async finishRound(round: Round): Promise<Round> {
+    round.status  = RoundStatus.Finished;
+    round.endedAt = new Date();
+    await this.roomsService.setStatus(round.roomId, RoomStatus.Lobby);
+    return this.roundsRepo.save(round);
   }
 
   async spin(code: string, userId: string): Promise<Round> {
@@ -75,6 +95,44 @@ export class RoundsService {
   async current(code: string, userId: string): Promise<Round | null> {
     const room = await this.roomsService.getForMember(code.toUpperCase(), userId);
     return this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
+  }
+
+  async submit(code: string, userId: string, raw: Record<string, unknown>) {
+    const room  = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    const round = await this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });
+
+    if (!round || round.status === RoundStatus.Spinning)
+      throw new ConflictException({ code: 'NO_ACTIVE_ROUND' });
+
+    if (await this.answersRepo.existsBy({ roundId: round.id, userId }))
+      throw new ConflictException({ code: 'ALREADY_SUBMITTED' });
+
+    await this.answersRepo.save({ roundId: round.id, userId, answers: this.cleanAnswers(raw) });
+
+    const answers      = await this.answersRepo.find({ where: { roundId: round.id }, select: { userId: true } });
+    const submittedIds = answers.map((a) => a.userId);
+
+    let finished = false;
+    if (round.status === RoundStatus.Playing) {
+      const onlineIds = await this.roomsGateway.onlineIds(room.code);
+      if (onlineIds.every((id) => submittedIds.includes(id))) {
+        await this.finishRound(round);
+        finished = true;
+      }
+    }
+
+    return { round, submittedIds, finished };
+  }
+
+  async finish(code: string, userId: string): Promise<Round> {
+    const room  = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    if (room.hostId !== userId)
+      throw new ForbiddenException({ code: 'ROOM_HOST_ONLY' });
+    const round = await this.roundsRepo.findOneBy({ roomId: room.id, status: RoundStatus.Playing });
+    if (!round)
+      throw new ConflictException({ code: 'NO_ACTIVE_ROUND' });
+
+    return this.finishRound(round);
   }
 
 }

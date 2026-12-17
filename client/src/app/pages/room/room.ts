@@ -20,12 +20,13 @@ import { AnswerSheet }            from '@/app/components/answer-sheet/answer-she
 })
 export class Room implements OnInit, OnDestroy {
   private readonly unsubscribers: (() => void)[] = [];
-  private readonly auth     = inject(Auth);
-  private readonly router   = inject(Router);
-  private readonly roomApi  = inject(RoomApi);
-  private readonly realtime = inject(Realtime);
-  private readonly roundApi = inject(RoundApi);
+  private readonly auth         = inject(Auth);
+  private readonly router       = inject(Router);
+  private readonly roomApi      = inject(RoomApi);
+  private readonly realtime     = inject(Realtime);
+  private readonly roundApi     = inject(RoundApi);
   private readonly modal        = inject(NgbModal);
+  private readonly answerSheet  = viewChild(AnswerSheet);
   private readonly spinTemplate = viewChild<TemplateRef<unknown>>('spinModal');
   private spinModalRef: NgbModalRef | null = null;
 
@@ -37,13 +38,15 @@ export class Room implements OnInit, OnDestroy {
   protected readonly errorCode        = signal<string | null>(null);
   protected readonly actionError      = signal<string | null>(null);
   protected readonly room             = signal<RoomDetails | null>(null);
+  protected readonly submittedIds     = signal<string[]>([]);
+  protected readonly myId             = computed(() => this.auth.user()?.id);
   protected readonly inviteLink       = computed(() => `${location.origin}/join/${this.code()}`);
   protected readonly isHost           = computed(() => this.room()?.hostId === this.auth.user()?.id);
-  protected readonly myId             = computed(() => this.auth.user()?.id);
-  protected readonly spinnerName = computed(() => {
-  const spinnerId = this.round()?.spinnerId;
-    return this.room()?.members.find((m) => m.id === spinnerId)?.username ?? '';
-  });
+  protected readonly hasSubmitted     = computed(() => this.submittedIds().includes(this.myId() ?? ''));
+  protected readonly spinnerName      = computed(() => {
+    const spinnerId = this.round()?.spinnerId;
+      return this.room()?.members.find((m) => m.id === spinnerId)?.username ?? '';
+    });
 
   constructor() {
     effect(() => {
@@ -115,16 +118,42 @@ export class Room implements OnInit, OnDestroy {
     });
   }
 
+  protected submit(answers: Record<string, string>) {
+    this.actionError.set(null);
+    this.roundApi.submit(this.code(), answers).subscribe({
+      next: ({ submittedIds }) => this.submittedIds.set(submittedIds),
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
+  protected finish() {
+    this.actionError.set(null);
+    this.roundApi.finish(this.code()).subscribe({
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
   ngOnInit() {
     this.realtime.connect();
     this.unsubscribers.push(
       this.realtime.on<RoomDetails>('room:updated', (room) => this.room.set(room)),
       this.realtime.on('room:deleted', () => this.router.navigateByUrl('/')),
       this.realtime.on<Round>('round:spinning', (round) => this.round.set(round)),
-      this.realtime.on<Round>('round:started', (round) => this.round.set(round)),
+      this.realtime.on<Round>('round:started', (round) => {
+        this.submittedIds.set([]);
+        this.round.set(round);
+      }),
       this.realtime.on('connect', () => {
         this.realtime.emit('room:enter', this.code());
         this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
+      }),
+      this.realtime.on<{ submittedIds: string[] }>('round:progress', ({ submittedIds }) => this.submittedIds.set(submittedIds)),
+      this.realtime.on<Round>('round:finished', (round) => {
+        if (!this.hasSubmitted()) {
+          const values = this.answerSheet()?.values();
+          if (values) this.submit(values);
+        }
+        this.round.set(round);
       }),
     );
     this.realtime.emit('room:enter', this.code());

@@ -39,7 +39,9 @@
     "ROOM_HOST_ONLY": "Csak a host törölheti a szobát.",
     "NOT_YOUR_TURN": "Most nem te következel.",
     "ROUND_IN_PROGRESS": "Már folyik egy kör.",
-    "NO_SPINNING_ROUND": "Nincs pörgő kör, amit meg lehetne állítani."
+    "NO_SPINNING_ROUND": "Nincs pörgő kör, amit meg lehetne állítani.",
+    "ALREADY_SUBMITTED": "Már beküldted a válaszaidat.",
+    "NO_ACTIVE_ROUND": "Nincs folyamatban lévő kör."
   },
   "room": {
     "title": "Szoba",
@@ -71,7 +73,10 @@
     "currentLetter": "Aktuális betű",
     "playing": "{{number}}. kör – töltsd ki a mezőket!",
     "yourTurn": "Te következel: pörgess!",
-    "spinningBy": "{{name}} pörget…"
+    "spinningBy": "{{name}} pörget…",
+    "finish": "Kör lezárása",
+    "submitted": "Beküldve – várakozás a többiekre ({{done}}/{{total}})",
+    "ready": "Kész vagyok"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",
