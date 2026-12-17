@@ -70,7 +70,8 @@
     "waiting": "Várakozás a pörgetésre…",
     "currentLetter": "Aktuális betű",
     "playing": "{{number}}. kör – töltsd ki a mezőket!",
-    "yourTurn": "Te következel: pörgess!"
+    "yourTurn": "Te következel: pörgess!",
+    "spinningBy": "{{name}} pörget…"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",

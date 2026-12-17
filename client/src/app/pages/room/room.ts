@@ -1,14 +1,17 @@
 //  client/src/app/pages/room/room.ts
-import { Router }               from '@angular/router';
-import { TranslatePipe }        from '@ngx-translate/core';
-import { HttpErrorResponse }    from '@angular/common/http';
-import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
-import { Auth }                 from '@/app/services/auth';
-import { Realtime }             from '@/app/services/realtime';
-import { RoomApi, RoomDetails } from '@/app/services/room-api';
-import { Round, RoundApi }      from '@/app/services/round-api';
-import { LetterCard }           from '@/app/components/letter-card/letter-card';
-import { AnswerSheet }          from '@/app/components/answer-sheet/answer-sheet';
+import { Router }                 from '@angular/router';
+import { TranslatePipe }          from '@ngx-translate/core';
+import { HttpErrorResponse }      from '@angular/common/http';
+import { 
+  Component, computed, effect, inject, input, OnDestroy, OnInit, signal,TemplateRef, viewChild 
+} from '@angular/core';
+import { Auth }                   from '@/app/services/auth';
+import { Realtime }               from '@/app/services/realtime';
+import { RoomApi, RoomDetails }   from '@/app/services/room-api';
+import { Round, RoundApi }        from '@/app/services/round-api';
+import { NgbModal, NgbModalRef }  from '@ng-bootstrap/ng-bootstrap';
+import { LetterCard }             from '@/app/components/letter-card/letter-card';
+import { AnswerSheet }            from '@/app/components/answer-sheet/answer-sheet';
 
 @Component({
   selector: 'app-room',
@@ -22,6 +25,9 @@ export class Room implements OnInit, OnDestroy {
   private readonly roomApi  = inject(RoomApi);
   private readonly realtime = inject(Realtime);
   private readonly roundApi = inject(RoundApi);
+  private readonly modal        = inject(NgbModal);
+  private readonly spinTemplate = viewChild<TemplateRef<unknown>>('spinModal');
+  private spinModalRef: NgbModalRef | null = null;
 
   readonly code = input.required<string>();
   
@@ -34,6 +40,29 @@ export class Room implements OnInit, OnDestroy {
   protected readonly inviteLink       = computed(() => `${location.origin}/join/${this.code()}`);
   protected readonly isHost           = computed(() => this.room()?.hostId === this.auth.user()?.id);
   protected readonly myId             = computed(() => this.auth.user()?.id);
+  protected readonly spinnerName = computed(() => {
+  const spinnerId = this.round()?.spinnerId;
+    return this.room()?.members.find((m) => m.id === spinnerId)?.username ?? '';
+  });
+
+  constructor() {
+    effect(() => {
+      const spinning = this.round()?.status === 'spinning';
+      const template = this.spinTemplate();
+
+      if (spinning && template && !this.spinModalRef) {
+        this.spinModalRef = this.modal.open(template, {
+          centered: true,
+          fullscreen: 'sm',
+          backdrop: 'static',
+          keyboard: false,
+        });
+      } else if (!spinning && this.spinModalRef) {
+        this.spinModalRef.close();
+        this.spinModalRef = null;
+      }
+    });
+  }
 
   protected readonly nextSpinnerId = computed(() => {
     const room = this.room();
@@ -107,6 +136,7 @@ export class Room implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.spinModalRef?.close();
     this.realtime.emit('room:leave', this.code());
     this.unsubscribers.forEach((off) => off());
   }

@@ -37,7 +37,7 @@
 
           <p class="small text-body-secondary mt-3 mb-0">
             @switch (round()?.status) {
-              @case ('spinning') { {{ 'round.spinning' | translate }} }
+              @case ('spinning') { {{ 'round.spinningBy' | translate: { name: spinnerName() } }} }
               @case ('playing')  { {{ 'round.playing' | translate: { number: round()?.number } }} }
               @default           { {{ (isMyTurn() ? 'round.yourTurn' : 'round.waiting') | translate }} }
             }
@@ -57,11 +57,7 @@
         <div class="card-footer">
           <div class="row g-2">
             <div class="col-6 col-md-4">
-              @if (round()?.status === 'spinning' && round()?.spinnerId === myId()) {
-                <button type="button" class="btn btn-outline-warning btn-sm w-100" (click)="stop()">{{ 'round.stop' | translate }}</button>
-              } @else {
-                <button type="button" class="btn btn-outline-info btn-sm w-100" [disabled]="!isMyTurn() || round()?.status === 'spinning' || round()?.status === 'playing'" (click)="spin()">{{ 'round.spin' | translate }}</button>
-              }
+              <button type="button" class="btn btn-outline-info btn-sm w-100" [disabled]="!isMyTurn() || round()?.status === 'spinning' || round()?.status === 'playing'" (click)="spin()">{{ 'round.spin' | translate }}</button>
             </div>
             @if (isHost()) {
               <div class="col-6 col-md-4">
@@ -90,6 +86,20 @@
       <app-answer-sheet [letter]="letter" />
     </div>
   }
+
+  <ng-template #spinModal>
+    <div class="modal-header">
+      <h2 class="modal-title h5">{{ 'round.spinningBy' | translate: { name: spinnerName() } }}</h2>
+    </div>
+    <div class="modal-body">
+      <app-letter-card [status]="round()?.status ?? null" [letter]="round()?.letter ?? null" />
+    </div>
+    @if (round()?.spinnerId === myId()) {
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger w-100" (click)="stop()">{{ 'round.stop' | translate }}</button>
+      </div>
+    }
+  </ng-template>
 } @else if (errorCode(); as code) {
   <div class="alert alert-danger">{{ 'errors.' + code | translate }}</div>
 } @else {

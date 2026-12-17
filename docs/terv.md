@@ -66,7 +66,7 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 - **Pörgetés:** a soron következő „Pörgetés” gomb → mindenkinél pörögnek a betűk (csak kliens-animáció) → „Stop” → a szerver sorsol (a szobában még nem volt betűt) → mindenkinél ezen áll meg → a 7 mező a betűvel előre kitöltve.
 - **Körszámláló:** minden kör sorszámot kap.
 - **Pontozás (7. fázis):** egyedi jó válasz 1, ismétlődő 0,5, rossz/üres 0 (mint a régi játékban).
-- **Leckék:** 29 adatmodell (`rounds`, `round_answers`) ✓ · 30 pörgetés a szerveren ✓ · 31 játékfelület (pörgető gombok, betűkártya, 7 mező, újrakapcsolódás) ✓ · 32 beküldés és lezárás.
+- **Leckék:** 29 adatmodell (`rounds`, `round_answers`) ✓ · 30 pörgetés a szerveren ✓ · 31 játékfelület (pörgető gombok, betűkártya, 7 mező, újrakapcsolódás) ✓ · 32 pörgés modalban ✓ · 33 beküldés és lezárás.
 
 ## A játékfelület (minta: a régi játék, 6. fázishoz)
 - **Szoba kártya:** fejléc (Játékosok · szobanév · kód · állapot · info gomb, row/col), törzs: játékosok, lábléc: gombok (Kör indítása, Kör leállítása, Kilépés, Mégsem).
@@ -78,13 +78,15 @@ Amit mindenképp beépítünk, azt az elején rakjuk le, hogy később ne kellje
 
 ## MVP után
 Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnevezése.
+- **Csevegő és videócsevegő lebegő ablakban:** összecsukható, a képernyőn bárhová húzható (Angular CDK `cdkDrag`) – helytakarékos, főleg mobilon.
 - **Host jogai a tagok felett:** (a) kirúgás – a tagság törlése + WebSocket-üzenet a kirúgottnak (a kóddal visszajöhet); (b) végleges kitiltás – kitiltottak nyilvántartása (migráció), csatlakozáskor ellenőrzés.
 - **Videocset (Jitsi):** a játékosok a világ bármely pontjáról, egymástól távol is játszhatnak, ezért kell. A régi játékban Béla saját Jitsi szerverét használta (a gépén, `jitsi` mappa) – beépítés előtt átnézzük.
 - **Forgalomfigyelés a kitelepítés után:** látogatottság és használat folyamatos követése (ha lehet, Home Assistanton keresztül is).
 - **Támogatás:** ha a használat elég nagy, adományozási lehetőség fejlesztési támogatásként.
 
 ## Később (UI)
-- **Színek (döntés 12-16):** mint a régi játékban – kék oldalháttér, sötét kártyák (`data-bs-theme="dark"`); a 32. lecke után.
+- **Lobby dizájn finomítása (Béla: így még nem tetszik):** az „Aktuális betű” kártya esetleg kikerül a lobbyból (a pörgés már modalban van); a színekkel együtt.
+- **Színek (döntés 12-16):** mint a régi játékban – kék oldalháttér, sötét kártyák (`data-bs-theme="dark"`); a 33. lecke után.
 - **Lobby:** a „host” jelölése a név alatt – Béla elképzelése szerint (nyitott).
 - **Megerősítő ablakok:** ng-bootstrap modal, ikonokkal (Bootstrap Icons).
 - **Navbar lenyíló menü:** kisebb menüpont (`small`), esetleg info szín.

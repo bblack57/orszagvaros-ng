@@ -619,3 +619,19 @@ Folytatás (31/2): pörgés-animáció, betűkártya, a 7 kategória mezője el�
 Béla kérése: a lobby nézzen ki úgy, mint a régi játékban. Hiba a korábbi változatban: `class="rov"` (`row` helyett) → nem kerültek egymás mellé a kártyák. Új `room.html` (Béla kérésére teljes fájlként): nagy kártya – fejléc (Játékosok · Szoba · Kód · Állapot, `row`/`col`, badge nélkül), törzs (játékosok, a kör üzenete, törlés-megerősítés), lábléc (Pörgetés/Stop, Link másolása, Törlés/Kilépés, `w-100`); mellette `col-lg-3` betűkártya; alatta a válaszlap. Rejtett `h1` (`visually-hidden`). `hu.json`: `room.codeShort`, `room.status`, `room.statuses.*`, `round.yourTurn`.
 
 Az elrendezés tetszik; a színek nem. **Döntés:** „A” irány – mint a régiben: kék oldalháttér, sötét kártyák (`data-bs-theme="dark"`), mert a túl világos háttér este zavaró. Megvalósítás: holnap, a 32. lecke után.
+
+Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`input-group` + `<label class="input-group-text">`) – mobilon helyet spórol. Hibák: `<span [for]>` (a `for` csak `label`-en van, NG8002), majd `<label>…</span>` (NG5002). Egyforma címkeszélesség: saját `.answer-label { width: 6rem; }` (a kért 30 px kevés); a dupla rés (`mb-3` + `g-3`) megszüntetve. Kérdés: mire jó a `[for]`? → a címkére kattintva fókusz, és a képernyőolvasó ebből tudja a mező nevét.
+
+---
+
+## Lecke 32 – Pörgés modalban (2026-12-17)
+
+**Béla ötletei (helytakarékosság):** (1) a pörgetés modalban – most; (2) a csevegő és a videócsevegő lebegő, összecsukható, húzható ablakban (Angular CDK `cdkDrag`) – később, a tervbe. Döntés: a modal mindenkinél megnyílik, a Stop csak a pörgetőnél; a 32. a modal, a 33. a beküldés és lezárás.
+
+**Amit csináltunk:**
+1. Terv: `NgbModal`, `<ng-template>`, `viewChild`; a szerver üzenete nyitja/zárja a modalt (`effect` a kör állapotán).
+2. `room.ts`: `NgbModal`, `spinTemplate` (`viewChild`), `spinModalRef`, `spinnerName`, konstruktor `effect` (`centered`, `fullscreen: 'sm'`, `backdrop: 'static'`, `keyboard: false`), `ngOnDestroy` zárja.
+3. `room.html`: Béla tegnapi javításai (halvány címkék kettősponttal, `list-group-horizontal`) mellett – Béla kérésére én illesztettem be: a lábléc Stop ága ki, `round.spinningBy` a törzsben, `<ng-template #spinModal>` a végén; `hu.json` `round.spinningBy`. Béla kérésére a teljes fájl a chatben is.
+4. Próba ✓.
+
+**Később:** dizájn finomítása (Bélának így még nem tetszik), az „Aktuális betű” kártya esetleg kikerül a lobbyból; színek (kék háttér, sötét kártyák).
