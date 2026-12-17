@@ -135,4 +135,20 @@ export class RoundsService {
     return this.finishRound(round);
   }
 
+  async abort(code: string, userId: string): Promise<void> {
+    const room  = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    if (room.hostId !== userId)
+      throw new ForbiddenException({ code: 'ROOM_HOST_ONLY' });
+
+    const round = await this.roundsRepo.findOneBy({
+      roomId: room.id,
+      status: In([RoundStatus.Spinning, RoundStatus.Playing]),
+    });
+    if (!round)
+      throw new ConflictException({ code: 'NO_ACTIVE_ROUND' });
+
+    await this.roundsRepo.delete({ id: round.id });
+    await this.roomsService.setStatus(room.id, RoomStatus.Lobby);
+  }
+
 }

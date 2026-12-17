@@ -59,25 +59,38 @@
               </div>
             </div>
           }
+
+          @if (confirmingAbort()) {
+            <div class="alert alert-warning mt-3 mb-0" role="alert">
+              <p class="mb-3">{{ 'round.abortConfirm' | translate }}</p>
+              <div class="d-flex justify-content-between">
+                <button type="button" class="btn btn-warning btn-sm" (click)="confirmingAbort.set(false)">{{ 'room.cancel' | translate }}</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="abort()">{{ 'round.abortYes' | translate }}</button>
+              </div>
+            </div>
+          }
         </div>
 
         <div class="card-footer">
           <div class="row g-2">
-            <div class="col-6 col-md-3">
+            <div class="col-4 col-md">
               <button type="button" class="btn btn-outline-info btn-sm w-100" [disabled]="!isMyTurn() || round()?.status === 'spinning' || round()?.status === 'playing'" (click)="spin()">{{ 'round.spin' | translate }}</button>
             </div>
             @if (isHost()) {
-              <div class="col-6 col-md-3">
+              <div class="col-4 col-md">
                 <button type="button" class="btn btn-outline-warning btn-sm w-100" [disabled]="round()?.status !== 'playing'" (click)="finish()">{{ 'round.finish' | translate }}</button>
               </div>
-              <div class="col-6 col-md-3">
+              <div class="col-4 col-md">
                 <button type="button" class="btn btn-outline-primary btn-sm w-100" (click)="copyLink()">{{ (copied() ? 'room.copied' : 'room.copy') | translate }}</button>
               </div>
-              <div class="col-6 col-md-3">
+              <div class="col-6 col-md">
+                <button type="button" class="btn btn-outline-warning btn-sm w-100" [disabled]="round()?.status !== 'playing' && round()?.status !== 'spinning'" (click)="confirmingAbort.set(true)">{{ 'round.abort' | translate }}</button>
+              </div>
+              <div class="col-6 col-md">
                 <button type="button" class="btn btn-outline-danger btn-sm w-100" (click)="confirmingDelete.set(true)">{{ 'room.delete' | translate }}</button>
               </div>
             } @else {
-              <div class="col-6 col-md-3">
+              <div class="col-6 col-md">
                 <button type="button" class="btn btn-outline-danger btn-sm w-100" (click)="leave()">{{ 'room.leave' | translate }}</button>
               </div>
             }
@@ -103,10 +116,31 @@
     </div>
     <div class="modal-body">
       <app-letter-card [status]="round()?.status ?? null" [letter]="round()?.letter ?? null" />
+
+      @if (confirmingAbort()) {
+        <div class="alert alert-warning mt-3 mb-0" role="alert">
+          <p class="mb-3">{{ 'round.abortConfirm' | translate }}</p>
+          <div class="d-flex justify-content-between">
+            <button type="button" class="btn btn-warning btn-sm" (click)="confirmingAbort.set(false)">{{ 'room.cancel' | translate }}</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="abort()">{{ 'round.abortYes' | translate }}</button>
+          </div>
+        </div>
+      }
     </div>
-    @if (round()?.spinnerId === myId()) {
+    @if (round()?.spinnerId === myId() || isHost()) {
       <div class="modal-footer">
-        <button type="button" class="btn btn-danger w-100" (click)="stop()">{{ 'round.stop' | translate }}</button>
+        <div class="row g-2 w-100 m-0">
+          @if (round()?.spinnerId === myId()) {
+            <div class="col">
+              <button type="button" class="btn btn-danger w-100" (click)="stop()">{{ 'round.stop' | translate }}</button>
+            </div>
+          }
+          @if (isHost()) {
+            <div class="col">
+              <button type="button" class="btn btn-outline-warning w-100" (click)="confirmingAbort.set(true)">{{ 'round.abort' | translate }}</button>
+            </div>
+          }
+        </div>
       </div>
     }
   </ng-template>

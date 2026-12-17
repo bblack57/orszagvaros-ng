@@ -76,6 +76,9 @@
     "spinningBy": "{{name}} pörget…",
     "finish": "Kör lezárása",
     "submitted": "Beküldve – várakozás a többiekre ({{done}}/{{total}})",
+    "abort": "Kör megszakítása",
+    "abortConfirm": "Biztosan megszakítod a kört? A beírt válaszok elvesznek.",
+    "abortYes": "Megszakítás",
     "ready": "Kész vagyok"
   },
   "join": {

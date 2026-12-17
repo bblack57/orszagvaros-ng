@@ -53,6 +53,15 @@ export class RoundsController {
     return this.toDto(round);
   }
 
+  @Post('current/abort')
+  @HttpCode(204)
+  async abort(@CurrentUserId() userId: string, @Param('code') code: string): Promise<void> {
+    const roomCode = code.toUpperCase();
+    await this.roundsService.abort(code, userId);
+    this.roomsGateway.emitToRoom(roomCode, 'round:aborted');
+    await this.roomsGateway.notifyUpdated(roomCode);
+  }
+
   @Get('current')
   async current(@CurrentUserId() userId: string, @Param('code') code: string) {
     const round = await this.roundsService.current(code, userId);

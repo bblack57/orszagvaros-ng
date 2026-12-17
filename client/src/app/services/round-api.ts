@@ -35,5 +35,9 @@ export class RoundApi {
   finish(code: string) {
     return this.http.post<Round>(`/api/rooms/${code}/rounds/current/finish`, {});
   }
+
+  abort(code: string) {
+    return this.http.post<void>(`/api/rooms/${code}/rounds/current/abort`, {});
+  }
   
 }

@@ -650,3 +650,15 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 5. Próba ✓ (mindketten beküldik; host-lezárás automatikus beküldéssel).
 
 **A 6. fázis (a kör menete) kész.**
+
+---
+
+## Lecke 34 – Kör megszakítása (2026-12-17)
+
+**Béla ötlete:** a host „Abort” gombja: a szoba vissza a kör előtti állapotba. Összevetés a „Kör lezárásával” (táblázat a lecke jegyzetében); mellékesen megoldja a beragadt pörgést. Béla: „ráér, ha macerás” → nem macerás, most; megerősítéssel.
+
+**Amit csináltunk:**
+1. `RoundsService.abort` – elsőre a `findOneBy` csak `Playing`-et keresett, és bekerült a `spin`-ből egy fordítva működő `inProgress` ellenőrzés; a `setStatus` hiányzott → javítva.
+2. Controller `current/abort` (204) – elsőre: hiányzó `await`, fordított paraméterek, `roundsService` a `roomsGateway` helyett, `emitToRound` elírás. Javítás után a fájlban mégis a régi sor maradt → próbán `ROOM_NOT_FOUND` és a szerver leállt (elkapatlan Promise-hiba) → javítva.
+3. Kliens: `RoundApi.abort`, `confirmingAbort`, `abort()`, `round:aborted` → `current()` újratöltés; `room.html` teljes fájl: 5 host-gomb `col-md`-vel, megerősítés a lobbyban és a modalban.
+4. Próba: megszakítás pörgés közben (modalból) és kör közben ✓

@@ -34,6 +34,7 @@ export class Room implements OnInit, OnDestroy {
   
   protected readonly copied           = signal(false);
   protected readonly confirmingDelete = signal(false);
+  protected readonly confirmingAbort  = signal(false);
   protected readonly round            = signal<Round | null>(null);
   protected readonly errorCode        = signal<string | null>(null);
   protected readonly actionError      = signal<string | null>(null);
@@ -133,6 +134,14 @@ export class Room implements OnInit, OnDestroy {
     });
   }
 
+  protected abort() {
+    this.confirmingAbort.set(false);
+    this.actionError.set(null);
+    this.roundApi.abort(this.code()).subscribe({
+      error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
+    });
+  }
+
   ngOnInit() {
     this.realtime.connect();
     this.unsubscribers.push(
@@ -154,6 +163,10 @@ export class Room implements OnInit, OnDestroy {
           if (values) this.submit(values);
         }
         this.round.set(round);
+      }),
+      this.realtime.on('round:aborted', () => {
+        this.submittedIds.set([]);
+        this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
       }),
     );
     this.realtime.emit('room:enter', this.code());
