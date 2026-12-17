@@ -11,5 +11,6 @@ export const envValidationSchema = Joi.object({
   DB_NAME: Joi.string().required(),
   OTP_SECRET: Joi.string().min(32).required(),
   JWT_SECRET: Joi.string().min(32).required(),
-  
+  GEMINI_API_KEY: Joi.string().allow('').optional(),
+  GEMINI_MODEL: Joi.string().default('gemini-3.5-flash-lite'),
 });

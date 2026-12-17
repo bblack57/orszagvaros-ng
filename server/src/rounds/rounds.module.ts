@@ -1,4 +1,5 @@
 import { TypeOrmModule }    from '@nestjs/typeorm';
+import { AiModule }         from '@/ai/ai.module';
 import { Module }           from '@nestjs/common';
 import { RoomsModule }      from '@/rooms/rooms.module';
 import { Round }            from '@/rounds/round.entity';
@@ -9,7 +10,7 @@ import { RoundsController } from '@/rounds/rounds.controller';
 import { RoundAnswer }      from '@/rounds/round-answer.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Round, RoundAnswer]), RoomsModule, LettersModule],
+  imports: [TypeOrmModule.forFeature([Round, RoundAnswer]), RoomsModule, LettersModule, AiModule],
   providers: [RoundsService, ScoringService],
   controllers: [RoundsController],
 })

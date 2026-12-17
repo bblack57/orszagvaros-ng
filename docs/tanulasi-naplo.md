@@ -694,3 +694,21 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 5. Controller: `PATCH current/answers/:userId`, `POST current/close`, `toDto` + `scoredAt`; curl ✓.
 6. Kliens: `round-api`; `round-results` (`editable`, `verdict`); Béla ötletei: áthúzás helyett `text-bg-danger`, és színek pontonként (1 success, 0,5 info, 0 secondary) → `cellClass()`; `room.ts` – a `Round.scoredAt` kimaradt a 8. lépésből → TS-hiba, pótolva; `room.html`, `hu.json`.
 7. Próba Bélával és Yodával ✓
+
+---
+
+## Lecke 37 – AI-ellenőrzés (Gemini) (2026-12-17)
+
+**Terv elfogadva:** azonnali gépi pontozás, AI a háttérben egy kéréssel, gyorsítótár az adatbázisban, host felülbírálhat, hibánál nincs AI-döntés. A 38. lecke: OpenAI tartalék + korlát.
+
+**Amit csináltunk:**
+1. `answer_checks` tábla + migráció (átnézve).
+2. Béla: „nincs is még kulcs” 😃 → AI Studio kulcs, `.env`, `.env.example`.
+3. Kulcs kipróbálása curllel – a hosszú parancs beillesztésnél elakadt a terminál → `scripts/test-gemini.sh`; az AI jól döntött (litvánia ✓, litvánial ✗, nagykanizsa ✓, gyxyz ✗).
+4. `env.validation.ts` (a kulcs nem kötelező), `AiService`, `AiModule`, `RoundsModule`.
+5. Béla kérdése: modult modulba importálunk? → igen; service/controller a konstruktorban kér (DI).
+6. `ScoringService` (`ai` paraméter, `candidates`); `RoundsService` háttér-ellenőrzés.
+7. Az én hibám: a host kattintása után az AI-döntések elvesztek volna → `scoreRound` mindig a gyorsítótárból olvas (`askAi = false`).
+8. `rejectedByAi`, `results()` + `aiRejected` – hiba: a `getForMember` eredményéből hiányzott a `language` (az én hibám) → `getDetails` + `language`; elsőre a `find()` beállításai közé került.
+9. Kliens: `aiRejected`, háromállapotú kattintás, „· AI” jelölés.
+10. Próba ✓

@@ -21,6 +21,7 @@ export interface RoundResult {
   scores:   Record<string, number>;
   total:    number;
   overrides: Record<string, boolean>;
+  aiRejected: string[];
 }
 
 @Service()

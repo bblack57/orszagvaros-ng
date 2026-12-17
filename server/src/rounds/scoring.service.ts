@@ -18,11 +18,11 @@ export interface ScoringResult {
 
 @Injectable()
 export class ScoringService {
-  score(letter: string, language: GameLanguage, rows: ScoringInput[]): ScoringResult[] {
+  score(letter: string, language: GameLanguage, rows: ScoringInput[], ai = new Map<string, boolean>()): ScoringResult[] {
     const counts = new Map<string, number>();
     for (const row of rows)
       for (const c of CATEGORIES) {
-        if (this.accepted(row, c, letter, language)) {
+        if (this.accepted(row, c, letter, language, ai)) {
           const key = `${c}|${this.normalize(row.answers[c] ?? '')}`;
           counts.set(key, (counts.get(key) ?? 0) + 1);
         }
@@ -33,7 +33,7 @@ export class ScoringService {
       let total = 0;
       for (const c of CATEGORIES) {
         let points = 0;
-        if (this.accepted(row, c, letter, language))
+        if (this.accepted(row, c, letter, language, ai))
           points = (counts.get(`${c}|${this.normalize(row.answers[c] ?? '')}`) ?? 0) > 1 ? 0.5 : 1;
         scores[c] = points;
         total += points;
@@ -42,10 +42,31 @@ export class ScoringService {
     });
   }
 
-  private accepted(row: ScoringInput, c: Category, letter: string, language: GameLanguage): boolean {
+  candidates(letter: string, language: GameLanguage, rows: ScoringInput[]): { category: Category; answer: string }[] {
+    const result: { category: Category; answer: string }[] = [];
+    for (const row of rows)
+      for (const c of CATEGORIES) {
+        const value = row.answers[c] ?? '';
+        if (this.isValid(value, letter, language))
+          result.push({ category: c, answer: this.normalize(value) });
+      }
+    return result;
+  }
+
+  rejectedByAi(letter: string, language: GameLanguage, row: ScoringInput, ai: Map<string, boolean>): Category[] {
+    return CATEGORIES.filter((c) => {
+      const value = row.answers[c] ?? '';
+      return this.isValid(value, letter, language) && ai.get(`${c}|${this.normalize(value)}`) === false;
+    });
+  }
+
+  private accepted(row: ScoringInput, c: Category, letter: string, language: GameLanguage, ai: Map<string, boolean>): boolean {
     const value = row.answers[c] ?? '';
     if (!value.trim()) return false;
-    return row.overrides?.[c] ?? this.isValid(value, letter, language);
+    const override = row.overrides?.[c];
+    if (override !== undefined) return override;
+    if (!this.isValid(value, letter, language)) return false;
+    return ai.get(`${c}|${this.normalize(value)}`) ?? true;
   }
 
   private normalize(value: string): string {

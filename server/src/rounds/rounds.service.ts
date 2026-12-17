@@ -1,4 +1,5 @@
 import { In, IsNull, Not, Repository }  from 'typeorm';
+import { AiService }                    from '@/ai/ai.service';
 import { InjectRepository }             from '@nestjs/typeorm';
 import { RoomStatus }                   from '@/rooms/room.entity';
 import { RoomsService }                 from '@/rooms/rooms.service';
@@ -16,6 +17,7 @@ export class RoundsService {
   constructor(
     @InjectRepository(Round) private readonly roundsRepo: Repository<Round>,
     @InjectRepository(RoundAnswer) private readonly answersRepo: Repository<RoundAnswer>,
+    private readonly aiService: AiService,
     private readonly roomsService: RoomsService,
     private readonly roomsGateway: RoomsGateway,
     private readonly lettersService: LettersService,
@@ -50,16 +52,35 @@ export class RoundsService {
     await this.roomsService.setStatus(round.roomId, RoomStatus.Lobby);
     const saved = await this.roundsRepo.save(round);
     await this.scoreRound(saved);
+    this.startAiCheck(saved);
     return saved;
   }
 
   async scoreRound(round: Round): Promise<void> {
-    const room    = await this.roomsService.getById(round.roomId);
-    const answers = await this.answersRepo.findBy({ roundId: round.id });
-    const results = this.scoringService.score(round.letter ?? '', room.language, answers);
+    const room       = await this.roomsService.getById(round.roomId);
+    const answers    = await this.answersRepo.findBy({ roundId: round.id });
+    const letter     = round.letter ?? '';
+    const candidates = this.scoringService.candidates(letter, room.language, answers);
+    const ai         = await this.aiService.check(room.language, candidates, false);
+    const results    = this.scoringService.score(letter, room.language, answers, ai);
 
     for (const r of results)
       await this.answersRepo.update({ roundId: round.id, userId: r.userId }, { scores: r.scores, total: r.total });
+  }
+
+  private async checkWithAi(round: Round): Promise<void> {
+    const room       = await this.roomsService.getById(round.roomId);
+    const answers    = await this.answersRepo.findBy({ roundId: round.id });
+    const candidates = this.scoringService.candidates(round.letter ?? '', room.language, answers);
+    const ai         = await this.aiService.check(room.language, candidates);
+    if (!ai.size) return;
+
+    await this.scoreRound(round);
+    this.roomsGateway.emitToRoom(room.code, 'round:rescored');
+  }
+
+  private startAiCheck(round: Round): void {
+    this.checkWithAi(round).catch((err) => console.error('AI-ellenőrzés hiba:', err));
   }
 
   async spin(code: string, userId: string): Promise<Round> {
@@ -131,6 +152,10 @@ export class RoundsService {
       order: { total: 'DESC' },
     });
 
+    const letter     = round.letter ?? '';
+    const candidates = this.scoringService.candidates(letter, room.language, answers);
+    const ai         = await this.aiService.check(room.language, candidates, false);
+
     return answers.map((a) => ({
       userId:   a.userId,
       username: a.user.username,
@@ -138,6 +163,7 @@ export class RoundsService {
       scores:   a.scores ?? {},
       total:    a.total ?? 0,
       overrides: a.overrides,
+      aiRejected: this.scoringService.rejectedByAi(letter, room.language, a, ai),
     }));
   }
 
@@ -167,6 +193,7 @@ export class RoundsService {
 
     if (round.status === RoundStatus.Finished && !finished)
       await this.scoreRound(round);
+      this.startAiCheck(round);
 
     return { round, submittedIds, finished };
   }

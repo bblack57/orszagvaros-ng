@@ -16,7 +16,10 @@
             <div class="rounded px-2" [class]="cellClass(r, c)"
                   [attr.role]="editable() ? 'button' : null" (click)="toggle(r, c)">
               <div>{{ r.answers[c] || '–' }}</div>
-              <div class="fw-light text-center" style="font-size: 11px;">{{ r.scores[c] ?? 0 }}</div>
+              <div class="fw-bold">
+                  {{ r.scores[c] ?? 0 }}
+                  @if (aiRejected(r, c)) { <span class="fw-normal opacity-75">· AI</span> }
+                </div>
             </div>
           }
           <div class="fw-bold d-flex justfy-content-center align-items-center">{{ r.total }}</div>

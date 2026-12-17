@@ -58,6 +58,7 @@ export class RoomsService {
       code: room.code,
       name: room.name,
       status: room.status,
+      language: room.language,
       hostId: room.hostId,
       members: members.map((m) => ({ id: m.user.id, username: m.user.username })),
     };

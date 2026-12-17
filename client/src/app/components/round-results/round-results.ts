@@ -28,8 +28,12 @@ export class RoundResults {
     this.categoryApi.getAll().subscribe((categories) => this.categories.set(categories));
   }
 
+  protected aiRejected(r: RoundResult, c: string): boolean {
+    return r.overrides[c] === undefined && r.aiRejected.includes(c);
+  }
+
   protected rejected(r: RoundResult, c: string): boolean {
-    return r.overrides[c] === false;
+    return r.overrides[c] === false || this.aiRejected(r, c);
   }
 
   protected cellClass(r: RoundResult, c: string): string {
@@ -42,7 +46,11 @@ export class RoundResults {
 
   protected toggle(r: RoundResult, c: string) {
     if (!this.editable() || !r.answers[c]) return;
-    this.verdict.emit({ userId: r.userId, category: c, valid: this.rejected(r, c) ? null : false });
+    let valid: boolean | null;
+    if (r.overrides[c] !== undefined) valid = null;
+    else if (this.aiRejected(r, c))   valid = true;
+    else                              valid = false;
+    this.verdict.emit({ userId: r.userId, category: c, valid });
   }
 
 }
