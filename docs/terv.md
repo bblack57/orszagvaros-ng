@@ -102,3 +102,12 @@ Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnev
 - **Kártyarács (`card-grid`) további változatai**, amikor egy oldalon tényleg ennyi kártya lesz. A kártyák fix szélességűek, a sorok középre igazodnak:
   - **3 kártya:** telefonon 1 oszlop, nagy képernyőn 3; 2 oszlopnál a 3. kártya alul, középen.
   - **4 kártya:** 1 → 2 → 4 oszlop; 3 oszlop kimarad, így közepes méreten 2-2.
+
+## Sorrend a következő hetekre (Béla döntése, 2026-12-18)
+1. **Obsidian-memória** – a munkák egy helyen; a többi projekt is ismerje, amit itt használtunk (ne kelljen újra kitalálni).
+2. Hétvégén éles próba (Béla) → a talált hibák javítása.
+3. **Design** a régi játék alapján (színek, Bootstrap Icons az emojik helyett, szoba oldal, Szobáim).
+4. **Kör-összesítő** (ha nem nagy munka).
+5. **Videós csevegés** – ha ingyenes megoldás van; ha fizetős, ráér (előbb utánanézni: Jitsi feltételei).
+6. Nyelvválasztó + angol – ráér, előbb itthon ismerjék meg a játékot.
+- A `shared/` csomag elmarad (Béla); a duplikált típusok fölött marad a `// egyezzen:` megjegyzés.
