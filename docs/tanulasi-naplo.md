@@ -755,3 +755,15 @@ Döntés: a) HTML a `hu.json`-ban + `[innerHTML]` (a b) listás megoldás sok ku
 2. Kliens: `chat-api`, `chat` komponens (`afterRenderEffect`, `DestroyRef`), majd lebegő változat (`open`, `unread`, `CdkDrag`, CSS grid).
 3. Hibák: Béla a kártyás bekötést szándékosan kihagyta (úgyis változik) – rendben; az `import { Chat }` a `chat.ts`-be került (önimport → ütközés); a `(ngSubmit)` nem működött (nincs `NgForm`) → az oldal újratöltődött → `(submit)="$event.preventDefault(); send()"` – az én hibám.
 4. Próba Bélával és Yodával ✓
+
+---
+
+## Lecke 42 – Élesre kész kód (2026-12-18)
+
+**Döntések:** domain `orszagvaros.feketebela.hu`; egy szolgáltatás (Béla: „nem tudom, ez pontosan mit jelent” → magyarázat a Railway projekt/szolgáltatás különbségével, az M3gan példáján); Resend + `Reply-To` a Jupiter-féle Gmailre (Béla ötlete: a Gmail-fiók legyen, hogy Jupiter is kezelje → feladónak nem, válaszcímnek és fióknak igen). Béla kérése: egyszerre mindig csak egy kérdés. Ötletek: Obsidian-memória Claude-nak is (a deploy után beszéljük meg); a context/limit sáv a csevegőmező fölött mod → csak Claude Code-ban működik.
+
+**Amit csináltunk:**
+1. Resend-fiók (Gmaillel, nem GitHubbal), domain EU régióval, 4 DNS-rekord a Rackhostnál (Béla: hol a szerkesztés? → a Rackhostnál új rekord; Name/Content ↔ Hosztnév/IP vagy hosztnév), Verify → pár perc múlva Verified.
+2. API-kulcs (csak „All domains” választható hitelesítés előtt), `.env`.
+3. `MAIL_DRIVER`, `ResendMailer`, `MailModule` `useFactory`. Teszt: elsőre a `console` maradt (az én utasításomban alapnak `console` volt – könnyű átsiklani), majd `403 domain is not verified` → hitelesítés után megjött ✓
+4. `@nestjs/serve-static`, `trust proxy`, `migration:run:prod` (a szkriptsort elsőre a terminálba írta – a `package.json`-ba kell), `npm audit --omit=dev` = 0.

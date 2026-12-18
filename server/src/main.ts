@@ -4,11 +4,13 @@ import { NestFactory }                                  from '@nestjs/core';
 import { AppModule }                                    from '@/app.module';
 import { ConfigService }                                from '@nestjs/config';
 import { BadRequestException, Logger, ValidationPipe }  from '@nestjs/common';
+import { NestExpressApplication }                       from '@nestjs/platform-express';
 import { AllExceptionsFilter }                          from '@/common/filters/all-exceptions.filter';
 
 async function bootstrap() {
   const logger  = new Logger('Bootstrap');
-  const app     = await NestFactory.create(AppModule);
+  const app     = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.set('trust proxy', 1);
   app.use(cookieParser());
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

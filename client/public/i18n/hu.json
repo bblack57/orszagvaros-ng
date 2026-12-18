@@ -46,7 +46,8 @@
     "NO_OPEN_SCORING": "Nincs nyitott pontozás.",
     "ANSWER_NOT_FOUND": "Ez a válasz nem található.",
     "ROOM_LIMIT_REACHED": "Legfeljebb 5 saját szobád lehet. Törölj egyet, ha újat szeretnél.",
-    "TOO_MANY_REQUESTS": "Túl sok próbálkozás. Várj néhány percet, és próbáld újra."
+    "TOO_MANY_REQUESTS": "Túl sok próbálkozás. Várj néhány percet, és próbáld újra.",
+    "MAIL_FAILED": "Nem sikerült elküldeni a levelet. Próbáld újra néhány perc múlva."
   },
   "room": {
     "title": "Szoba",
