@@ -789,3 +789,9 @@ Béla kérdései: miért kell helyben kipróbálni, ha a Railway a GitHubról é
 5. **Béla jogos kritikája:** nem létező menüpontokat írtam (Pre-deploy Command mező) – „valós utasításokat kérek; nézd meg, mi van a felületen, és csak utána adj utasítást”. Képernyőkép alapján: a „+ Add pre-deploy step” egy kis link a Start Command gomb alatt. Béla: a kisbetűs linkre nem gondol az ember, ha „írd be ide” az utasítás.
 6. Deploy ✓ – a porton is javítani kellett: 8080 (nem 3000, ahogy előre írtam).
 7. Próbacím, belépés valódi levéllel, szoba, csevegő ✓
+
+---
+
+## Lecke 45 – Saját domain (2026-12-18)
+
+Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API-n. Rackhoston két rekord (CNAME + `_railway-verify` TXT); félreértés: „megvagyok a rackhoston” = kész vagyok. ~5 perc múlva **https://orszagvaros.feketebela.hu** működik ✓ 🎉 A játék élesben fut.
