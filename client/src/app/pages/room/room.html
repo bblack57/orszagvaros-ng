@@ -110,17 +110,9 @@
     </div>
   }
 
-  @if (results().length) {
+  @if (history().length) {
     <div class="mb-3">
-      <app-round-results [results]="results()" [myId]="myId() ?? null"
-                         [editable]="canScore()" (verdict)="setVerdict($event)" />
-      @if (canScore()) {
-        <div class="text-end mt-2">
-          <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-4" (click)="closeScoring()">
-            {{ 'round.closeScoring' | translate }}
-          </button>
-        </div>
-      }
+      <app-answer-history [items]="history()" />
     </div>
   }
 
@@ -158,6 +150,25 @@
       </div>
     }
   </ng-template>
+
+  <ng-template #scoreModal>
+    <div class="modal-header">
+      <h5 class="modal-title">{{ 'round.scoringTitle' | translate: { letter: round()?.letter } }}</h5>
+    </div>
+    <div class="modal-body">
+      @if (actionError(); as code) {
+        <div class="alert alert-danger py-2 small">{{ 'errors.' + code | translate }}</div>
+      }
+      <app-round-results [results]="results()" [myId]="myId() ?? null"
+                        [editable]="canScore()" (verdict)="setVerdict($event)" />
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-4" (click)="closeScoring()">
+        {{ 'round.closeScoring' | translate }}
+      </button>
+    </div>
+  </ng-template>
+
 } @else if (errorCode(); as code) {
   <div class="alert alert-danger">{{ 'errors.' + code | translate }}</div>
 } @else {

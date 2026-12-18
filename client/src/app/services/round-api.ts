@@ -24,6 +24,18 @@ export interface RoundResult {
   aiRejected: string[];
 }
 
+// egyezzen: server/src/rounds/rounds.service.ts → history()
+export interface HistoryItem {
+  roundId:    string;
+  number:     number;
+  letter:     string;
+  answers:    Record<string, string>;
+  scores:     Record<string, number>;
+  total:      number;
+  overrides:  Record<string, boolean>;
+  aiRejected: string[];
+}
+
 @Service()
 export class RoundApi {
   private readonly http = inject(HttpClient);
@@ -34,6 +46,10 @@ export class RoundApi {
 
   results(code: string) {
     return this.http.get<RoundResult[]>(`/api/rooms/${code}/rounds/current/results`);
+  }
+
+  history(code: string) {
+    return this.http.get<HistoryItem[]>(`/api/rooms/${code}/rounds/history`);
   }
 
   spin(code: string) {

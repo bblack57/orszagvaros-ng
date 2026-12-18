@@ -167,6 +167,30 @@ export class RoundsService {
     }));
   }
 
+  async history(code: string, userId: string) {
+    const room = await this.roomsService.getForMember(code.toUpperCase(), userId);
+    const rows = await this.answersRepo.find({
+      where: { userId, round: { roomId: room.id, status: RoundStatus.Finished } },
+      relations: { round: true },
+      order: { round: { number: 'DESC' } },
+      take: 20,
+    });
+
+    const candidates = rows.flatMap((a) => this.scoringService.candidates(a.round.letter ?? '', room.language, [a]));
+    const ai         = await this.aiService.check(room.language, candidates, false);
+
+    return rows.map((a) => ({
+      roundId:    a.roundId,
+      number:     a.round.number,
+      letter:     a.round.letter ?? '',
+      answers:    a.answers,
+      scores:     a.scores ?? {},
+      total:      a.total ?? 0,
+      overrides:  a.overrides,
+      aiRejected: this.scoringService.rejectedByAi(a.round.letter ?? '', room.language, a, ai),
+    }));
+  }
+
   async submit(code: string, userId: string, raw: Record<string, unknown>) {
     const room  = await this.roomsService.getForMember(code.toUpperCase(), userId);
     const round = await this.roundsRepo.findOne({ where: { roomId: room.id }, order: { number: 'DESC' } });

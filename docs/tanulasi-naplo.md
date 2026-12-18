@@ -725,3 +725,15 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 3. Napi AI-korlát az `answer_checks` mai soraiból (új tábla nélkül). Az első tesztet rosszul írtam meg (a betűt a szerver sorsolja; valódi szavakat javasoltam) → helyes teszt; a `.env` után újraindítás kellett.
 4. `HttpThrottlerGuard`, `ThrottlerModule`, `@Throttle` a belépésen; `npm audit fix --force` nem.
 5. Próba ✓
+
+---
+
+## Lecke 39 – Korábbi válaszaim + a host modalja (2026-12-18)
+
+**Béla ötlete:** a legutóbbi 20 saját válasz görgethetően, név nélkül; a host ellenőrzése modalban. Pontosítás: kell egy szerveroldali végpont is. Magasság: 100px helyett 200px + `sticky-top` fejléc. A szabályok oldal a 40. lecke lett.
+
+**Amit csináltunk:**
+1. `history()` + `GET history`. A curl `401` → Béla kérdése: miért, ha be vagyok jelentkezve? Elsőre rosszul írtam (újraindítás) – a macOS `/tmp` takarítása; böngésző ≠ curl. `scripts/login.sh`, majd `server/.cookies/` (gitignore). Elsőre a `verify` kimaradt, egyszer a kód helyén a szöveg maradt.
+2. Kliens: `HistoryItem`, közös színező függvények (`Pick`), `answer-history` komponens, `room.ts` (`history`, `scoreModal`), `room.html`, `hu.json`. Hiba: `AnswerHistory` kimaradt az `imports`-ból (NG8002).
+3. Próba: a „Vxs” elsőre elfogadva – a tegnapi `AI_DAILY_LIMIT=1` bent maradt (az `answer_checks`-ben nem volt bent, `psql`-lel ellenőrizve). Béla kérdése: csak a helyes válaszokat mentjük? → nem: az AI mindkét döntését (jó/rossz) gyorsítótárazzuk; a pont a `round_answers`-ben van.
+4. Újraindítás után ✓ (AI is).

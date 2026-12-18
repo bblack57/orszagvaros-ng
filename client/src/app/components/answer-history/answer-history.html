@@ -1,0 +1,35 @@
+<div class="card">
+  <div class="card-header">{{ 'history.title' | translate }}</div>
+  <div class="card-body history-scroll overflow-auto">
+    <ul class="list-group small">
+      <li class="list-group-item text-muted sticky-top">
+        <div class="result-grid">
+          <div>{{ 'history.letter' | translate }}</div>
+          @for (c of categories(); track c) {
+            <div>{{ 'categories.' + c | translate }}</div>
+          }
+          <div>{{ 'round.total' | translate }}</div>
+        </div>
+      </li>
+      @for (h of items(); track h.roundId) {
+        <li class="list-group-item">
+          <div class="result-grid">
+            <div class="fw-bold">
+              <span class="text-muted fw-normal">{{ h.number }}.</span> {{ h.letter }}
+            </div>
+            @for (c of categories(); track c) {
+              <div class="rounded px-1" [class]="cellClass(h, c)">
+                <div>{{ h.answers[c] || '–' }}</div>
+                <div class="fw-bold">
+                  {{ h.scores[c] ?? 0 }}
+                  @if (aiRejected(h, c)) { <span class="fw-normal opacity-75">· AI</span> }
+                </div>
+              </div>
+            }
+            <div class="fw-bold">{{ h.total }}</div>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

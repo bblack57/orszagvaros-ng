@@ -74,6 +74,11 @@ export class RoundsController {
     return this.roundsService.results(code, userId);
   }
 
+  @Get('history')
+  history(@CurrentUserId() userId: string, @Param('code') code: string) {
+    return this.roundsService.history(code, userId);
+  }
+
   @Patch('current/answers/:userId')
   @HttpCode(204)
   async setVerdict(

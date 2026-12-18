@@ -8,27 +8,30 @@ import {
 import { Auth }                   from '@/app/services/auth';
 import { Realtime }               from '@/app/services/realtime';
 import { RoomApi, RoomDetails }   from '@/app/services/room-api';
-import { Round, RoundApi, RoundResult } from '@/app/services/round-api';
 import { NgbModal, NgbModalRef }  from '@ng-bootstrap/ng-bootstrap';
 import { LetterCard }             from '@/app/components/letter-card/letter-card';
 import { AnswerSheet }            from '@/app/components/answer-sheet/answer-sheet';
+import { HistoryItem, Round, RoundApi, RoundResult } from '@/app/services/round-api';
 import { RoundResults, Verdict }  from '@/app/components/round-results/round-results';
+import { AnswerHistory }          from '@/app/components/answer-history/answer-history';
 
 @Component({
   selector: 'app-room',
-  imports: [TranslatePipe, LetterCard, AnswerSheet, RoundResults],                        
+  imports: [TranslatePipe, LetterCard, AnswerSheet, RoundResults, AnswerHistory],                        
   templateUrl: './room.html',
 })
 export class Room implements OnInit, OnDestroy {
   private readonly unsubscribers: (() => void)[] = [];
-  private readonly auth         = inject(Auth);
-  private readonly router       = inject(Router);
-  private readonly roomApi      = inject(RoomApi);
-  private readonly realtime     = inject(Realtime);
-  private readonly roundApi     = inject(RoundApi);
-  private readonly modal        = inject(NgbModal);
-  private readonly answerSheet  = viewChild(AnswerSheet);
-  private readonly spinTemplate = viewChild<TemplateRef<unknown>>('spinModal');
+  private readonly auth           = inject(Auth);
+  private readonly router         = inject(Router);
+  private readonly roomApi        = inject(RoomApi);
+  private readonly realtime       = inject(Realtime);
+  private readonly roundApi       = inject(RoundApi);
+  private readonly modal          = inject(NgbModal);
+  private readonly answerSheet    = viewChild(AnswerSheet);
+  private readonly spinTemplate   = viewChild<TemplateRef<unknown>>('spinModal');
+  private readonly scoreTemplate  = viewChild<TemplateRef<unknown>>('scoreModal');
+  private scoreModalRef: NgbModalRef | null = null;
   private spinModalRef: NgbModalRef | null = null;
 
   readonly code = input.required<string>();
@@ -36,8 +39,9 @@ export class Room implements OnInit, OnDestroy {
   protected readonly copied           = signal(false);
   protected readonly confirmingDelete = signal(false);
   protected readonly confirmingAbort  = signal(false);
+  protected readonly results          = signal<RoundResult[]>([]);    
+  protected readonly history          = signal<HistoryItem[]>([]);                    
   protected readonly round            = signal<Round | null>(null);
-  protected readonly results          = signal<RoundResult[]>([]);                        
   protected readonly errorCode        = signal<string | null>(null);
   protected readonly actionError      = signal<string | null>(null);
   protected readonly room             = signal<RoomDetails | null>(null);
@@ -69,10 +73,28 @@ export class Room implements OnInit, OnDestroy {
       }
     });
 
-    
     effect(() => {
-      if (this.round()?.status === 'finished') this.loadResults();
+      const open     = this.canScore();
+      const template = this.scoreTemplate();
+
+      if (open && template && !this.scoreModalRef) {
+        this.scoreModalRef = this.modal.open(template, {
+          size: 'xl',
+          scrollable: true,
+          backdrop: 'static',
+          keyboard: false,
+        });
+      } else if (!open && this.scoreModalRef) {
+        this.scoreModalRef.close();
+        this.scoreModalRef = null;
+      }
+    });
+
+    effect(() => {
+      const round = this.round();
+      if (round?.status === 'finished') this.loadResults();
       else this.results.set([]);
+      this.loadHistory();
     });
   }
 
@@ -98,6 +120,10 @@ export class Room implements OnInit, OnDestroy {
   
   private loadResults() {
     this.roundApi.results(this.code()).subscribe((results) => this.results.set(results));
+  }
+
+  private loadHistory() {
+    this.roundApi.history(this.code()).subscribe((history) => this.history.set(history));
   }
   
   protected async copyLink() {
@@ -157,7 +183,7 @@ export class Room implements OnInit, OnDestroy {
     });
   }
 
-    protected setVerdict(v: Verdict) {
+  protected setVerdict(v: Verdict) {
     this.actionError.set(null);
     this.roundApi.setVerdict(this.code(), v.userId, v.category, v.valid).subscribe({
       error: (err: HttpErrorResponse) => this.actionError.set(err.error?.code ?? 'INTERNAL_ERROR'),
@@ -188,7 +214,10 @@ export class Room implements OnInit, OnDestroy {
       
       this.realtime.on<{ submittedIds: string[] }>('round:progress', ({ submittedIds }) => {
         this.submittedIds.set(submittedIds);
-        if (this.round()?.status === 'finished') this.loadResults();
+        if (this.round()?.status === 'finished') {
+          this.loadResults();
+          this.loadHistory();
+        }
       }),
       this.realtime.on<Round>('round:finished', (round) => {
         if (!this.hasSubmitted()) {
@@ -201,7 +230,10 @@ export class Room implements OnInit, OnDestroy {
         this.submittedIds.set([]);
         this.roundApi.current(this.code()).subscribe((round) => this.round.set(round));
       }),
-      this.realtime.on('round:rescored', () => this.loadResults()),
+      this.realtime.on('round:rescored', () => {
+        this.loadResults();
+        this.loadHistory();
+      }),
       this.realtime.on<Round>('round:scored', (round) => this.round.set(round)),
     );
     this.realtime.emit('room:enter', this.code());
@@ -214,6 +246,7 @@ export class Room implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.spinModalRef?.close();
+    this.scoreModalRef?.close();
     this.realtime.emit('room:leave', this.code());
     this.unsubscribers.forEach((off) => off());
   }

@@ -32,6 +32,10 @@ $web-font-path: false;
   min-width: 48rem;
 }
 
+.history-scroll {
+  max-height: 200px;
+}
+
 @media (min-width: 768px) {
   .card-grid {
     grid-template-columns: repeat(2, 336px);

@@ -9,6 +9,24 @@ export interface Verdict {
   valid:    boolean | null;
 }
 
+export type ScoredRow = Pick<RoundResult, 'answers' | 'scores' | 'overrides' | 'aiRejected'>;
+
+export function isAiRejected(r: ScoredRow, c: string): boolean {
+  return r.overrides[c] === undefined && r.aiRejected.includes(c);
+}
+
+export function isRejected(r: ScoredRow, c: string): boolean {
+  return r.overrides[c] === false || isAiRejected(r, c);
+}
+
+export function scoreClass(r: ScoredRow, c: string): string {
+  if (isRejected(r, c)) return 'text-bg-danger';
+  const points = r.scores[c] ?? 0;
+  if (points === 1)   return 'text-bg-success';
+  if (points === 0.5) return 'text-bg-info';
+  return 'text-bg-secondary';
+}
+
 @Component({
   selector: 'app-round-results',
   imports: [TranslatePipe],
@@ -29,19 +47,15 @@ export class RoundResults {
   }
 
   protected aiRejected(r: RoundResult, c: string): boolean {
-    return r.overrides[c] === undefined && r.aiRejected.includes(c);
+    return isAiRejected(r, c);
   }
 
   protected rejected(r: RoundResult, c: string): boolean {
-    return r.overrides[c] === false || this.aiRejected(r, c);
+    return isRejected(r, c);
   }
 
   protected cellClass(r: RoundResult, c: string): string {
-    if (this.rejected(r, c)) return 'text-bg-danger';
-    const points = r.scores[c] ?? 0;
-    if (points === 1)   return 'text-bg-success';
-    if (points === 0.5) return 'text-bg-info';
-        return 'text-bg-secondary';;
+    return scoreClass(r, c);
   }
 
   protected toggle(r: RoundResult, c: string) {
