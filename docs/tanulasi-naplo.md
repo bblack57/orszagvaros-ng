@@ -777,3 +777,15 @@ Béla kérdései: miért kell helyben kipróbálni, ha a Railway a GitHubról é
 2. `docker run` → `EACCES` a `hu.json`-ra (az én eszközöm `600`-zal mentette) → Béla javaslata: a jogosultságot javítsuk (`chmod -R a+rX client/public`) + `--chown` a Dockerfile-ban.
 3. A konténer nem állt le Ctrl+C-re (PID 1) → `--init` sem segített a már futón → `docker kill` ✓
 4. Próba éles módban ✓. A szóközös felhasználónév nem kell (Béla).
+
+---
+
+## Lecke 44 – Railway (2026-12-18)
+
+1. Projekt + PostgreSQL (ellenőrizve a Railway API-n: europe-west4).
+2. GitHub-hozzáférés a Railway Apphoz – Béla: „hogy jutok el ide?” → GitHub menüútvonal.
+3. A szolgáltatás előkészített változásként jött létre → a változók az első indítás előtt; új éles titkok (`openssl rand -hex 32`).
+4. A régió: a felület EU West-et mutatott, az API még `us-west2`-t (el nem indított szolgáltatásnál) – a Deploy után europe-west4 ✓.
+5. **Béla jogos kritikája:** nem létező menüpontokat írtam (Pre-deploy Command mező) – „valós utasításokat kérek; nézd meg, mi van a felületen, és csak utána adj utasítást”. Képernyőkép alapján: a „+ Add pre-deploy step” egy kis link a Start Command gomb alatt. Béla: a kisbetűs linkre nem gondol az ember, ha „írd be ide” az utasítás.
+6. Deploy ✓ – a porton is javítani kellett: 8080 (nem 3000, ahogy előre írtam).
+7. Próbacím, belépés valódi levéllel, szoba, csevegő ✓
