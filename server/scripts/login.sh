@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Bejelentkezés curllel (tesztekhez). Használat:
-#   bash scripts/login.sh teszt@pelda.hu               → süti: .cookies/bela.txt
-#   bash scripts/login.sh yoda@pelda.hu .cookies/yoda.txt
+# bash scripts/login.sh <E-MAIL CÍM>
+# bash scripts/login.sh teszt@pelda.hu  → süti: .cookies/bela.txt
+# bash scripts/login.sh yoda@pelda.hu   → süti: .cookies/yoda.txt
 EMAIL="$1"
 JAR="${2:-.cookies/bela.txt}"
 API="http://localhost:3100/api/auth"

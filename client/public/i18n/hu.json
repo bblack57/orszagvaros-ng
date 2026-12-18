@@ -125,18 +125,54 @@
   },
   "rules": {
     "title": "Játékszabályok",
-    "categoriesTitle": "Kategóriák",
-    "categoriesText": "Ország, város, fiú, lány, állat, növény, tárgy.",
-    "lettersTitle": "Betűk",
-    "lettersText": "A játékosok sorban pörgetik a betűt. A többjegyű betűk (Cs, Gy, Ly, Ny, Sz, Ty, Zs) önálló betűnek számítanak, és egy betű egy játékban csak egyszer jöhet ki.",
-        "intro": "Minden fordulóban kisorsolunk egy betűt. Minden kategóriába egy ezzel a betűvel kezdődő szót kell írni.",
-    "roundTitle": "A forduló vége",
-    "roundText": "A szoba létrehozója választja ki: a forduló tarthat addig, amíg mindenki be nem küldte a válaszait, amíg valaki le nem állítja (ehhez minden mezőt ki kell töltenie), vagy egy megadott ideig.",
-    "scoringTitle": "Pontozás",
-    "scoringText": "Egyedi jó válasz: 1 pont. Olyan jó válasz, amit más is beírt: 0,5 pont. Rossz vagy üres válasz: 0 pont.",
-    "checkTitle": "Ellenőrzés",
-    "checkText": "A válaszokat a szerver és egy mesterséges intelligencia ellenőrzi. Vitás esetben a szoba létrehozója dönt.",
-    "back": "Vissza a főoldalra"
+    "toc": "Tartalomjegyzék",
+    "back": "Vissza a főoldalra",
+    "sections": {
+      "whatIs": {
+        "title": "Mi ez a játék?",
+        "body": "<p>Az „Ország-város” gyors szópárbaj: egy kisorsolt betűre kell minél több helyes szót írni különböző kategóriákba.</p>"
+      },
+      "requirements": {
+        "title": "Mire van szükség?",
+        "body": "<ul><li>Egy szoba – aki létrehozza, az a <b>host</b>.</li><li>A többiek a szoba kódjával vagy a meghívó linkkel csatlakoznak.</li><li>Egy játékosnak legfeljebb 5 saját szobája lehet.</li></ul>"
+      },
+      "categories": {
+        "title": "Kategóriák",
+        "body": "<p>Ország, Város, Fiú keresztnév, Lány keresztnév, Állat, Növény, Tárgy.</p>"
+      },
+      "letters": {
+        "title": "Betűk",
+        "body": "<ul><li>A játékosok a csatlakozás sorrendjében, egymás után pörgetnek, a host kezd. Aki épp nincs bent a szobában, azt a játék kihagyja.</li><li>A többjegyű betűk (Cs, Dz, Dzs, Gy, Ly, Ny, Sz, Ty, Zs) <b>önálló betűnek</b> számítanak: „C” betűre a „Csiga” nem jó.</li><li>Egy betű egy szobában csak egyszer jöhet ki.</li></ul>"
+      },
+      "roundAndCycle": {
+        "title": "Forduló és kör",
+        "body": "<ul><li><b>Forduló:</b> egy pörgetés és a hozzá tartozó válaszok.</li><li><b>Kör:</b> amíg mindenki egyszer pörgetett (a hosttól a hostig).</li></ul>"
+      },
+      "howRoundWorks": {
+        "title": "Hogyan megy egy forduló?",
+        "body": "<ol><li>A soron következő játékos megnyomja a <b>Pörgetés</b> gombot – mindenkinél pörögnek a betűk.</li><li>Ő megnyomja a <b>Stop</b> gombot – a szerver kisorsolja a betűt.</li><li>Mindenki kitölti a 7 mezőt (a betűvel előre kitöltve).</li><li><b>Kész vagyok</b> – beküldöd a válaszaidat.</li><li>A forduló véget ér, ha mindenki beküldte, vagy ha a host lezárja (a be nem küldött válaszok ilyenkor automatikusan beküldődnek).</li><li>A host meg is szakíthatja a fordulót: a válaszok elvesznek, ugyanaz a játékos pörget újra.</li></ol>"
+      },
+      "correctness": {
+        "title": "Mitől helyes egy válasz?",
+        "body": "<ul><li><b>Jó betűvel kezdődik</b> (a kis- és nagybetű nem számít).</li><li><b>Létező szó, és illik a kategóriába</b> – a „Lepke” országnak nem jó.</li><li><b>A játék nyelvén van</b> – magyar játékban az „Egyiptom” jó, az „Egypt” nem.</li><li><b>Helyesen van leírva</b> – elírt vagy kitalált szó nem jó.</li></ul>"
+      },
+      "checking": {
+        "title": "Ki ellenőriz?",
+        "body": "<ol><li><b>A gép</b> azonnal: a kezdőbetűt, és kiszámolja a pontokat.</li><li><b>A mesterséges intelligencia</b> néhány másodperc alatt: létezik-e a szó, illik-e a kategóriába. Az elutasított válasz piros lesz, „AI” jelöléssel.</li><li><b>A host</b> dönt véglegesen: bármelyik választ elfogadhatja vagy elutasíthatja, majd a <b>Pontozás lezárása</b> gombbal véglegesíti az eredményt. A következő pörgetés csak ezután jöhet.</li></ol><p>Ha az AI épp nem érhető el, a játék megy tovább – ilyenkor a host dönt.</p>"
+      },
+      "scoring": {
+        "title": "Pontozás",
+        "body": "<ul><li><b>1 pont</b> – helyes és egyedi válasz.</li><li><b>0,5 pont</b> – helyes, de más is ugyanezt írta.</li><li><b>0 pont</b> – rossz betű, üres, nem létező vagy elutasított válasz.</li></ul>"
+      },
+      "examples": {
+        "title": "Példák (betű: „M”)",
+        "body": "<ul><li>„Magyarország” (ország) → <b>1 pont</b></li><li>„Madrid” (város), ha más is ezt írta → <b>0,5 pont</b></li><li>„Lepke” (ország) → <b>0 pont</b> – rossz betű, és nem is ország</li><li>„Mxyz” (állat) → <b>0 pont</b> – az AI elutasítja</li></ul>"
+      },
+      "tips": {
+        "title": "Tippek",
+        "body": "<ul><li>Rövid, ismert szavakat írj („macska”, ne „házi cica”).</li><li>Ha sok az egyezés, próbálj egyedibbet írni.</li></ul>"
+      }
+    }
   },
   "categories": {
     "country": "Ország",

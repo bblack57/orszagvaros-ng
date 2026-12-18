@@ -1,42 +1,28 @@
-<h1 class="my-4">{{ 'rules.title' | translate }}</h1>
-
-<div class="card mb-2">
-  <div class="card-body">{{ 'rules.intro' | translate}}</div>
-</div>
-
-<div class="card bg-info-subtle border-info-subtle mb-2">
-  <div class="card-header">{{ 'rules.categoriesTitle' | translate}}</div>
-  <div class="card-body">
-    <p class="card-text">{{ 'rules.categoriesText' | translate}}</p>
+<div class="row align-items-center my-4">
+  <div class="col">
+    <h1 class="mb-0">{{ 'rules.title' | translate }}</h1>
+  </div>
+  <div class="col-auto">
+    <a class="btn btn-outline-info btn-sm rounded-pill px-3" routerLink="/">{{ 'rules.back' | translate }}</a>
   </div>
 </div>
 
-<div class="card bg-success-subtle border-success-subtle mb-2">
-  <div class="card-header">{{ 'rules.lettersTitle' | translate}}</div>
+<div class="card mb-3">
+  <div class="card-header">{{ 'rules.toc' | translate }}</div>
   <div class="card-body">
-    <p class="card-text">{{ 'rules.lettersText' | translate}}</p>
+    @for (s of sections; track s) {
+      <div>
+        <a class="text-decoration-none" routerLink="." [fragment]="s">{{ 'rules.sections.' + s + '.title' | translate }}</a>
+      </div>
+    }
   </div>
 </div>
 
-<div class="card bg-warning-subtle border-warning-subtle mb-2">
-  <div class="card-header">{{ 'rules.roundTitle' | translate}}</div>
+<div class="card mb-3">
   <div class="card-body">
-    <p class="card-text">{{ 'rules.roundText' | translate}}</p>
+    @for (s of sections; track s) {
+      <h4 class="mt-3" [id]="s">{{ 'rules.sections.' + s + '.title' | translate }}</h4>
+      <div [innerHTML]="'rules.sections.' + s + '.body' | translate"></div>
+    }
   </div>
 </div>
-
-<div class="card bg-primary-subtle border-primary-subtle mb-2">
-  <div class="card-header">{{ 'rules.scoringTitle' | translate}}</div>
-  <div class="card-body">
-    <p class="card-text">{{ 'rules.scoringText' | translate}}</p>
-  </div>
-</div>
-
-<div class="card bg-info-subtle border-info-subtle mb-2">
-  <div class="card-header">{{ 'rules.checkTitle' | translate}}</div>
-  <div class="card-body">
-    <p class="card-text">{{ 'rules.checkText' | translate}}</p>
-  </div>
-</div>
-
-<a class="btn btn-outline-info rounded-pill px-3 btn-sm" routerLink="/">{{ 'rules.back' | translate }}</a>

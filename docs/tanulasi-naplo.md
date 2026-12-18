@@ -737,3 +737,9 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 2. Kliens: `HistoryItem`, közös színező függvények (`Pick`), `answer-history` komponens, `room.ts` (`history`, `scoreModal`), `room.html`, `hu.json`. Hiba: `AnswerHistory` kimaradt az `imports`-ból (NG8002).
 3. Próba: a „Vxs” elsőre elfogadva – a tegnapi `AI_DAILY_LIMIT=1` bent maradt (az `answer_checks`-ben nem volt bent, `psql`-lel ellenőrizve). Béla kérdése: csak a helyes válaszokat mentjük? → nem: az AI mindkét döntését (jó/rossz) gyorsítótárazzuk; a pont a `round_answers`-ben van.
 4. Újraindítás után ✓ (AI is).
+
+---
+
+## Lecke 40 – Szabályok oldal (2026-12-18)
+
+Döntés: a) HTML a `hu.json`-ban + `[innerHTML]` (a b) listás megoldás sok kulcs és sablon lett volna). A szöveget én tettem be a `hu.json`-ba (tartalom), Béla a kódot: `withInMemoryScrolling`, `sections` tömb, sablon (`routerLink="."` + `[fragment]`, `[id]`, `[innerHTML]`). Elsőre működött ✓

@@ -7,4 +7,10 @@ import { TranslatePipe }  from '@ngx-translate/core';
   imports: [TranslatePipe, RouterLink],
   templateUrl: './rules.html',
 })
-export class Rules {}
+export class Rules {
+  protected readonly sections = [
+    'whatIs', 'requirements', 'categories', 'letters', 'roundAndCycle',
+    'howRoundWorks', 'correctness', 'checking', 'scoring', 'examples', 'tips',
+  ];
+
+}
