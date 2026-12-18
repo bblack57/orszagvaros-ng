@@ -9,6 +9,7 @@ import { Auth }                   from '@/app/services/auth';
 import { Realtime }               from '@/app/services/realtime';
 import { RoomApi, RoomDetails }   from '@/app/services/room-api';
 import { NgbModal, NgbModalRef }  from '@ng-bootstrap/ng-bootstrap';
+import { Chat }                   from '@/app/components/chat/chat';
 import { LetterCard }             from '@/app/components/letter-card/letter-card';
 import { AnswerSheet }            from '@/app/components/answer-sheet/answer-sheet';
 import { HistoryItem, Round, RoundApi, RoundResult } from '@/app/services/round-api';
@@ -17,7 +18,7 @@ import { AnswerHistory }          from '@/app/components/answer-history/answer-h
 
 @Component({
   selector: 'app-room',
-  imports: [TranslatePipe, LetterCard, AnswerSheet, RoundResults, AnswerHistory],                        
+  imports: [TranslatePipe, LetterCard, AnswerSheet, RoundResults, AnswerHistory, Chat],                        
   templateUrl: './room.html',
 })
 export class Room implements OnInit, OnDestroy {

@@ -116,6 +116,8 @@
     </div>
   }
 
+  <app-chat [code]="r.code" [myId]="myId() ?? null" />
+
   <ng-template #spinModal>
     <div class="modal-header">
       <h2 class="modal-title h5">{{ 'round.spinningBy' | translate: { name: spinnerName() } }}</h2>

@@ -743,3 +743,15 @@ Kiegészítés (Béla ötlete): a válaszlap címkéi a mező elé kerültek (`i
 ## Lecke 40 – Szabályok oldal (2026-12-18)
 
 Döntés: a) HTML a `hu.json`-ban + `[innerHTML]` (a b) listás megoldás sok kulcs és sablon lett volna). A szöveget én tettem be a `hu.json`-ba (tartalom), Béla a kódot: `withInMemoryScrolling`, `sections` tömb, sablon (`routerLink="."` + `[fragment]`, `[id]`, `[innerHTML]`). Elsőre működött ✓
+
+---
+
+## Lecke 41 – Csevegés (2026-12-18)
+
+**Döntések:** adatbázis + HTTP küldés + WebSocket terjesztés. Béla: „nem azt beszéltük, hogy mozgatható és összecsukható lesz?” (képek: LinkedIn, CIB, OTP) – igen, a „Később (UI)” tervben szerepelt; most egyszerűbb → `@angular/cdk`, csak frontend.
+
+**Amit csináltunk:**
+1. Szerver: entitás + migráció (átnézve), DTO, service, controller, modul; curl ✓ (elsőre `401`: a `login.sh` óta a süti a `.cookies/`-ban – újra kellett lépni, a `server` mappából futtatva).
+2. Kliens: `chat-api`, `chat` komponens (`afterRenderEffect`, `DestroyRef`), majd lebegő változat (`open`, `unread`, `CdkDrag`, CSS grid).
+3. Hibák: Béla a kártyás bekötést szándékosan kihagyta (úgyis változik) – rendben; az `import { Chat }` a `chat.ts`-be került (önimport → ütközés); a `(ngSubmit)` nem működött (nincs `NgForm`) → az oldal újratöltődött → `(submit)="$event.preventDefault(); send()"` – az én hibám.
+4. Próba Bélával és Yodával ✓

@@ -89,11 +89,18 @@
     "player": "Játékos",
     "ready": "Kész vagyok",
     "closeScoring": "Pontozás lezárása",
-        "scoringTitle": "Pontozás – „{{letter}}” betű"
+    "scoringTitle": "Pontozás – „{{letter}}” betű"
   },
   "history": {
     "title": "Korábbi válaszaim",
     "letter": "Betű"
+  },
+  "chat": {
+    "title": "Csevegés",
+    "empty": "Még nincs üzenet. Köszönj a többieknek!",
+    "placeholder": "Írj üzenetet…",
+    "send": "Küldés",
+    "minimize": "Csevegés összecsukása"
   },
   "join": {
     "joining": "Csatlakozás a szobához…",

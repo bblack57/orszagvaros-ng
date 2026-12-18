@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService }  from '@nestjs/config';
 import { Module }                       from '@nestjs/common';
 import { AppController }                from '@/app.controller';
 import { AuthModule }                   from '@/auth/auth.module';
+import { ChatModule }                   from '@/chat/chat.module';
 import { MailModule }                   from '@/mail/mail.module';
 import { RoomsModule }                  from '@/rooms/rooms.module';
 import { UsersModule }                  from '@/users/users.module';
@@ -42,6 +43,7 @@ import { HttpThrottlerGuard }           from '@/common/guards/http-throttler.gua
     MailModule,
     RoomsModule,
     RoundsModule,
+    ChatModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
   ],
   controllers: [AppController],

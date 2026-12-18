@@ -1,0 +1,45 @@
+@if (!open()) {
+  <button type="button" class="btn btn-primary rounded-pill shadow px-3 chat-launcher" (click)="toggle()">
+    💬 {{ 'chat.title' | translate }}@if (unread()) { ({{ unread() }}) }
+  </button>
+} @else {
+  <div class="card shadow chat-panel" cdkDrag [cdkDragDisabled]="isMobile">
+    <div class="card-header chat-handle" cdkDragHandle>
+      <div class="row g-0 align-items-center">
+        <div class="col fw-medium">💬 {{ 'chat.title' | translate }}</div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-sm btn-link text-reset p-0 px-1"
+                  [attr.aria-label]="'chat.minimize' | translate"
+                  (mousedown)="$event.stopPropagation()" (click)="toggle()">⌄</button>
+        </div>
+      </div>
+    </div>
+
+    <div #scroller class="card-body overflow-auto small">
+      @for (m of messages(); track m.id) {
+        <div class="text-break mb-1">
+          <span class="text-muted">{{ m.createdAt | date: 'HH:mm' }}</span>
+          <span class="fw-bold" [class.text-primary]="m.userId === myId()"> {{ m.username }}:</span>
+          {{ m.text }}
+        </div>
+      } @empty {
+        <div class="text-muted">{{ 'chat.empty' | translate }}</div>
+      }
+    </div>
+
+    <div class="card-footer">
+      @if (errorCode(); as code) {
+        <div class="alert alert-danger py-1 px-2 small mb-2">{{ 'errors.' + code | translate }}</div>
+      }
+      <form (submit)="$event.preventDefault(); send()">
+        <div class="input-group input-group-sm">
+          <input class="form-control" maxlength="300" autocomplete="off"
+                 [formControl]="text" [placeholder]="'chat.placeholder' | translate" />
+          <button type="submit" class="btn btn-outline-primary" [disabled]="text.invalid">
+            {{ 'chat.send' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
