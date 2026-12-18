@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+**/.env
+**/.cookies
+.git
+docs
+*.log
+.DS_Store

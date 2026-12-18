@@ -767,3 +767,13 @@ Döntés: a) HTML a `hu.json`-ban + `[innerHTML]` (a b) listás megoldás sok ku
 2. API-kulcs (csak „All domains” választható hitelesítés előtt), `.env`.
 3. `MAIL_DRIVER`, `ResendMailer`, `MailModule` `useFactory`. Teszt: elsőre a `console` maradt (az én utasításomban alapnak `console` volt – könnyű átsiklani), majd `403 domain is not verified` → hitelesítés után megjött ✓
 4. `@nestjs/serve-static`, `trust proxy`, `migration:run:prod` (a szkriptsort elsőre a terminálba írta – a `package.json`-ba kell), `npm audit --omit=dev` = 0.
+
+---
+
+## Lecke 43 – Dockerfile (2026-12-18)
+
+Béla kérdései: miért kell helyben kipróbálni, ha a Railway a GitHubról épít? (gyorsabb hibakeresés, az éles mód még sosem futott); kötelező-e a Dockerfile? (nálunk igen: két alkalmazás egy repóban); Makefile kell-e? (itt nem). OrbStack fut.
+1. `.dockerignore`, `Dockerfile` (három lépcső), `docker build` elsőre ✓
+2. `docker run` → `EACCES` a `hu.json`-ra (az én eszközöm `600`-zal mentette) → Béla javaslata: a jogosultságot javítsuk (`chmod -R a+rX client/public`) + `--chown` a Dockerfile-ban.
+3. A konténer nem állt le Ctrl+C-re (PID 1) → `--init` sem segített a már futón → `docker kill` ✓
+4. Próba éles módban ✓. A szóközös felhasználónév nem kell (Béla).
