@@ -1,12 +1,16 @@
 @if (!open()) {
   <button type="button" class="btn btn-primary rounded-pill shadow px-3 chat-launcher" (click)="toggle()">
-    💬 {{ 'chat.title' | translate }}@if (unread()) { ({{ unread() }}) }
+    <i class="bi bi-chat-dots-fill" aria-hidden="true"></i> 
+    {{ 'chat.title' | translate }}@if (unread()) { ({{ unread() }}) }
   </button>
 } @else {
   <div class="card shadow chat-panel" cdkDrag [cdkDragDisabled]="isMobile">
     <div class="card-header chat-handle" cdkDragHandle>
       <div class="row g-0 align-items-center">
-        <div class="col fw-medium">💬 {{ 'chat.title' | translate }}</div>
+        <div class="col fw-medium">
+          <i class="bi bi-chat-dots-fill" aria-hidden="true"></i> 
+          {{ 'chat.title' | translate }}
+        </div>
         <div class="col-auto">
           <button type="button" class="btn btn-sm btn-link text-reset p-0 px-1"
                   [attr.aria-label]="'chat.minimize' | translate"

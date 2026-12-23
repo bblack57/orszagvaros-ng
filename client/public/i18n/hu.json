@@ -78,6 +78,8 @@
     "waiting": "Várakozás a pörgetésre…",
     "currentLetter": "Aktuális betű",
     "yourTurn": "Te következel: pörgess!",
+    "nextUp": "{{name}} következik – várjuk, hogy pörgessen",
+    "scoringOpen": "A host még pontoz…",
     "spinningBy": "{{name}} pörget…",
     "submitted": "Beküldve – várakozás a többiekre ({{done}}/{{total}})",
     "playing": "{{number}}. forduló – töltsd ki a mezőket!",

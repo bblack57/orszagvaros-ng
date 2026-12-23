@@ -16,6 +16,7 @@ import { HistoryItem, Round, RoundApi, RoundResult } from '@/app/services/round-
 import { RoundResults, Verdict }  from '@/app/components/round-results/round-results';
 import { AnswerHistory }          from '@/app/components/answer-history/answer-history';
 
+
 @Component({
   selector: 'app-room',
   imports: [TranslatePipe, LetterCard, AnswerSheet, RoundResults, AnswerHistory, Chat],                        
@@ -115,6 +116,17 @@ export class Room implements OnInit, OnDestroy {
   });
 
   protected readonly isMyTurn = computed(() => this.nextSpinnerId() === this.auth.user()?.id);
+
+  protected readonly nextSpinnerName = computed(() =>
+    this.room()?.members.find((m) => m.id === this.nextSpinnerId())?.username ?? null);
+
+  protected readonly scoringOpen = computed(() =>
+    this.round()?.status === 'finished' && !this.round()?.scoredAt);
+
+  protected readonly canSpin = computed(() => {
+    const status = this.round()?.status;
+    return this.isMyTurn() && !this.scoringOpen() && status !== 'spinning' && status !== 'playing';
+  });
 
   protected readonly canScore = computed(() =>
     this.isHost() && this.round()?.status === 'finished' && !this.round()?.scoredAt);

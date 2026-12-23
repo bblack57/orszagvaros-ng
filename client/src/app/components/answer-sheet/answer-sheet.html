@@ -3,15 +3,15 @@
     <form [formGroup]="form" class="row g-3">
       @for (c of categories(); track c) {
         <div class="col-md-6 col-lg-4">
-          <div class="input-group input-group-sm mb-3">
+          <div class="input-group input-group-sm">
             <label class="input-group-text answer-label" [for]="'answer-' + c">{{ 'categories.' + c | translate }}</label>
             <input type="text" class="form-control form-control-sm" [id]="'answer-' + c" [formControlName]="c" autocomplete="off" />
           </div>
         </div>
       }
     </form>
-    <div class="text-end">
-      <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-4" [disabled]="submitted()" (click)="submit()">
+    <div class="text-end mt-3">
+      <button type="button" class="btn btn-success px-4" [disabled]="submitted()" (click)="submit()">
         {{ 'round.ready' | translate }}
       </button>
     </div>

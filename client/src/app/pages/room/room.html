@@ -1,123 +1,147 @@
 @if (room(); as r) {
-  <h1 class="visually-hidden">{{ r.name ?? ('room.title' | translate) }}</h1>
+  <div class="room-bg"></div>
 
-  @if (actionError(); as code) {
-    <div class="alert alert-danger py-2">{{ 'errors.' + code | translate }}</div>
-  }
+  <div class="room-page" [class.room-waiting]="round()?.status !== 'playing'">
+    @if (actionError(); as code) {
+      <div class="alert alert-danger py-2">{{ 'errors.' + code | translate }}</div>
+    }
 
-  <div class="row g-3 mb-3">
-    <div class="col-lg-9">
-      <div class="card h-100">
-        <div class="card-header">
-          <div class="row g-2 align-items-center">
-            <div class="col-6 col-md-3 fw-light ">{{ 'room.players' | translate }} ({{ r.members.length }})</div>
-            <div class="col-6 col-md-4">
-              <span class="small text-muted fw-light">{{ 'room.title' | translate }}: </span>
-              <span class="fw-medium">{{ r.name ?? '–' }}</span>
-            </div>
-            <div class="col-6 col-md-2">
-              <span class="small text-muted fw-light">{{ 'room.codeShort' | translate }}: </span>
-              <span class="fw-medium text-info">{{ r.code }}</span>
-            </div>
-            <div class="col-6 col-md-3">
-              <span class="small text-muted fw-light">{{ 'room.status' | translate }}: </span>
-              <span class="fw-medium text-info">{{ 'room.statuses.' + r.status | translate }}</span>
-            </div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <!-- Szoba neve, kódja, meghívó link -->
+        <div class="row g-3 align-items-center">
+          <div class="col">
+            <h1 class="h4 mb-1">{{ r.name ?? ('room.title' | translate) }}</h1>
+            <span class="small opacity-75">{{ 'room.codeShort' | translate }}:</span>
+            <span class="fw-bold text-info ms-1">{{ r.code }}</span>
           </div>
+          @if (isHost()) {
+            <div class="col-auto">
+              <button type="button" class="btn btn-outline-light btn-sm" (click)="copyLink()">
+                <i class="bi bi-link-45deg" aria-hidden="true"></i> {{ (copied() ? 'room.copied' : 'room.copy') | translate }}
+              </button>
+            </div>
+          }
         </div>
 
-        <div class="card-body">
-          <ul class="list-group list-group-horizontal">
-            @for (m of r.members; track m.id) {
-              <li class="list-group-item list-group-item-{{ m.id === r.hostId ? 'success' : 'info' }} {{ r.onlineIds && !r.onlineIds.includes(m.id) ? 'opacity-50' : '' }}">
-                {{ m.username }}
-                @if (round()?.status === 'playing' && submittedIds().includes(m.id)) { ✓ }
-              </li>
-            }
-          </ul>
+        <!-- Játékosok: zöld = host, kék = bent van, szürke = nincs bent -->
+        <div class="small opacity-75 mt-3 mb-1">{{ 'room.players' | translate }} ({{ r.members.length }})</div>
+        <ul class="list-group list-group-horizontal flex-wrap mb-3">
+          @for (m of r.members; track m.id) {
+            <li class="list-group-item bg-transparent border border-2 {{ r.onlineIds && !r.onlineIds.includes(m.id) ? 'border-secondary text-white-50' : m.id === r.hostId ? 'border-success text-white' : 'border-info text-white' }}">
+              {{ m.username }}
+              @if (round()?.status === 'playing' && submittedIds().includes(m.id)) { ✓ }
+            </li>
+          }
+        </ul>
 
-          <p class="small text-body-secondary mt-3 mb-0">
-            @switch (round()?.status) {
-              @case ('spinning') { {{ 'round.spinningBy' | translate: { name: spinnerName() } }} }
-              @case ('playing') {
-                @if (hasSubmitted()) {
-                  {{ 'round.submitted' | translate: { done: submittedIds().length, total: r.onlineIds?.length ?? r.members.length } }}
-                } @else {
-                  {{ 'round.playing' | translate: { number: round()?.number } }}
+        <!-- Betű és állapot -->
+        <div class="row g-3 align-items-center">
+          @if (round()?.status === 'playing') {
+            <div class="col-auto"><span class="letter-tile">{{ round()?.letter }}</span></div>
+          }
+          <div class="col">
+            <p class="fs-5 mb-0">
+              @switch (round()?.status) {
+                @case ('spinning') { {{ 'round.spinningBy' | translate: { name: spinnerName() } }} }
+                @case ('playing') {
+                  @if (hasSubmitted()) {
+                    {{ 'round.submitted' | translate: { done: submittedIds().length, total: r.onlineIds?.length ?? r.members.length } }}
+                  } @else {
+                    {{ 'round.playing' | translate: { number: round()?.number } }}
+                  }
+                }
+                @default {
+                  @if (scoringOpen()) {
+                    {{ 'round.scoringOpen' | translate }}
+                  } @else if (canSpin()) {
+                    {{ 'round.yourTurn' | translate }}
+                  } @else if (nextSpinnerName(); as name) {
+                    {{ 'round.nextUp' | translate: { name } }}
+                  } @else {
+                    {{ 'round.waiting' | translate }}
+                  }
                 }
               }
-              @default { {{ (isMyTurn() ? 'round.yourTurn' : 'round.waiting') | translate }} }
-            }
-          </p>
-
-          @if (confirmingDelete()) {
-            <div class="alert alert-danger mt-3 mb-0" role="alert">
-              <p class="mb-3">{{ 'room.deleteConfirm' | translate }}</p>
-              <div class="d-flex justify-content-between">
-                <button type="button" class="btn btn-warning btn-sm" (click)="confirmingDelete.set(false)">{{ 'room.cancel' | translate }}</button>
-                <button type="button" class="btn btn-outline-danger btn-sm" (click)="remove()">{{ 'room.deleteYes' | translate }}</button>
-              </div>
-            </div>
-          }
-
-          @if (confirmingAbort()) {
-            <div class="alert alert-warning mt-3 mb-0" role="alert">
-              <p class="mb-3">{{ 'round.abortConfirm' | translate }}</p>
-              <div class="d-flex justify-content-between">
-                <button type="button" class="btn btn-warning btn-sm" (click)="confirmingAbort.set(false)">{{ 'room.cancel' | translate }}</button>
-                <button type="button" class="btn btn-outline-danger btn-sm" (click)="abort()">{{ 'round.abortYes' | translate }}</button>
-              </div>
-            </div>
-          }
+            </p>
+          </div>
         </div>
 
-        <div class="card-footer">
-          <div class="row g-2">
-            <div class="col-4 col-md">
-              <button type="button" class="btn btn-outline-info btn-sm w-100" [disabled]="!isMyTurn() || round()?.status === 'spinning' || round()?.status === 'playing'" (click)="spin()">{{ 'round.spin' | translate }}</button>
+        <!-- Megerősítések -->
+        @if (confirmingDelete()) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">
+            <p class="mb-3">{{ 'room.deleteConfirm' | translate }}</p>
+            <div class="d-flex justify-content-between">
+              <button type="button" class="btn btn-warning btn-sm" (click)="confirmingDelete.set(false)">{{ 'room.cancel' | translate }}</button>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="remove()">{{ 'room.deleteYes' | translate }}</button>
             </div>
-            @if (isHost()) {
-              <div class="col-4 col-md">
-                <button type="button" class="btn btn-outline-warning btn-sm w-100" [disabled]="round()?.status !== 'playing'" (click)="finish()">{{ 'round.finish' | translate }}</button>
+          </div>
+        }
+
+        @if (confirmingAbort()) {
+          <div class="alert alert-warning mt-3 mb-0" role="alert">
+            <p class="mb-3">{{ 'round.abortConfirm' | translate }}</p>
+            <div class="d-flex justify-content-between">
+              <button type="button" class="btn btn-warning btn-sm" (click)="confirmingAbort.set(false)">{{ 'room.cancel' | translate }}</button>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="abort()">{{ 'round.abortYes' | translate }}</button>
+            </div>
+          </div>
+        }
+
+        <!-- Gombok -->
+        <div class="row g-2 mt-2 justify-content-end">
+          @if (canSpin()) {
+            <div class="col-12 col-md">
+              <button type="button" class="btn btn-success w-100" (click)="spin()">
+                <i class="bi bi-shuffle" aria-hidden="true"></i> {{ 'round.spin' | translate }}
+              </button>
+            </div>
+          }
+          @if (isHost()) {
+            @if (round()?.status === 'playing') {
+              <div class="col-12 col-md">
+                <button type="button" class="btn btn-warning w-100" (click)="finish()">
+                  <i class="bi bi-flag-fill" aria-hidden="true"></i> {{ 'round.finish' | translate }}
+                </button>
               </div>
-              <div class="col-4 col-md">
-                <button type="button" class="btn btn-outline-primary btn-sm w-100" (click)="copyLink()">{{ (copied() ? 'room.copied' : 'room.copy') | translate }}</button>
-              </div>
-              <div class="col-6 col-md">
-                <button type="button" class="btn btn-outline-warning btn-sm w-100" [disabled]="round()?.status !== 'playing' && round()?.status !== 'spinning'" (click)="confirmingAbort.set(true)">{{ 'round.abort' | translate }}</button>
-              </div>
-              <div class="col-6 col-md">
-                <button type="button" class="btn btn-outline-danger btn-sm w-100" (click)="confirmingDelete.set(true)">{{ 'room.delete' | translate }}</button>
-              </div>
-            } @else {
-              <div class="col-6 col-md">
-                <button type="button" class="btn btn-outline-danger btn-sm w-100" (click)="leave()">{{ 'room.leave' | translate }}</button>
+              <div class="col-12 col-md">
+                <button type="button" class="btn btn-outline-light w-100" (click)="confirmingAbort.set(true)">
+                  <i class="bi bi-x-circle" aria-hidden="true"></i> {{ 'round.abort' | translate }}
+                </button>
               </div>
             }
-          </div>
+            <div class="col-12 col-md-auto">
+              <button type="button" class="btn btn-outline-light w-100" (click)="confirmingDelete.set(true)">
+                <i class="bi bi-trash" aria-hidden="true"></i> {{ 'room.delete' | translate }}
+              </button>
+            </div>
+          } @else {
+            <div class="col-12 col-md-auto">
+              <button type="button" class="btn btn-outline-light w-100" (click)="leave()">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> {{ 'room.leave' | translate }}
+              </button>
+            </div>
+          }
         </div>
       </div>
     </div>
 
-    <div class="col-lg-3">
-      <app-letter-card [status]="round()?.status ?? null" [letter]="round()?.letter ?? null" />
-    </div>
+    @if (round()?.status === 'playing' && round()?.letter; as letter) {
+      <div class="mb-3">
+        <app-answer-sheet [letter]="letter" [submitted]="hasSubmitted()" (submitAnswers)="submit($event)" />
+      </div>
+    }
+
+    @if (history().length) {
+      <div class="mb-3">
+        <app-answer-history [items]="history()" />
+      </div>
+    }
+
+    <app-chat [code]="r.code" [myId]="myId() ?? null" />
   </div>
 
-  @if (round()?.status === 'playing' && round()?.letter; as letter) {
-    <div class="mb-3">
-      <app-answer-sheet [letter]="letter" [submitted]="hasSubmitted()" (submitAnswers)="submit($event)" />
-    </div>
-  }
-
-  @if (history().length) {
-    <div class="mb-3">
-      <app-answer-history [items]="history()" />
-    </div>
-  }
-
-  <app-chat [code]="r.code" [myId]="myId() ?? null" />
-
+  <!-- Pörgetés ablaka -->
   <ng-template #spinModal>
     <div class="modal-header">
       <h2 class="modal-title h5">{{ 'round.spinningBy' | translate: { name: spinnerName() } }}</h2>
@@ -153,6 +177,7 @@
     }
   </ng-template>
 
+  <!-- Pontozás ablaka (host) -->
   <ng-template #scoreModal>
     <div class="modal-header">
       <h5 class="modal-title">{{ 'round.scoringTitle' | translate: { letter: round()?.letter } }}</h5>
