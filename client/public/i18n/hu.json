@@ -126,6 +126,7 @@
       },
       "myRooms": {
         "title": "Szobáim",
+        "text": "Válassz egy szobát, és folytasd a játékot.",
         "empty": "Még nincs szobád. Hozz létre egyet, vagy csatlakozz egyhez!",
         "loginHint": "Lépj be, hogy lásd a szobáidat."
       }

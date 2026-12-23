@@ -795,3 +795,22 @@ Béla kérdései: miért kell helyben kipróbálni, ha a Railway a GitHubról é
 ## Lecke 45 – Saját domain (2026-12-18)
 
 Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API-n. Rackhoston két rekord (CNAME + `_railway-verify` TXT); félreértés: „megvagyok a rackhoston” = kész vagyok. ~5 perc múlva **https://orszagvaros.feketebela.hu** működik ✓ 🎉 A játék élesben fut.
+
+
+---
+
+## Lecke 46 – Logó és megosztási előnézet (2026-12-23)
+
+**Döntések:** a logó a D vázlat (kérdőjel + 7 pötty). Az első vázlatok (térképtű, földgömb) félrementek – Béla: ez nem országról és városról szól, hanem kvízszerű tudásfejlesztő játék. A megosztási kép fotómontázs, nem rajz (Béla kérése); minden eleme B betűs.
+
+**Amit csináltunk:**
+1. `logo.svg`, `favicon.ico` (én); logó a `header.html`-ben (Béla) – elsőre jó.
+2. Prompt a ChatGPT-nek: az első lapos rajzot kért (az én hibám, a tervben montázs állt) → új, fotórealisztikus prompt → jó kép. Vágás, cím, logó, B betű: én.
+3. `index.html`: `lang="hu"`, cím, leírás, Open Graph címkék (Béla) – elsőre jó.
+4. Később: iPhone- és Android-ikonok.
+5. Főoldal (Béla kérése, a commit előtt): háttérkép, áttetsző header és footer, üveghatású kártyák.
+6. Béla ötlete: a kártya alapból világos, egérre sötétebb és megmozdul – a régi játék `card-hover` osztálya alapján, színváltással bővítve.
+7. Telefonra saját direktíva (`appInView`), négy lépésben – működik.
+8. Kártyák a régi minta szerint (ikon, cím, szöveg, tartalom), Bootstrap Icons.
+9. A `darken()` figyelmeztetés javítása (`color.adjust`).
+10. Nyitott: gépen a kártyák eltakarják az arcok egy részét.

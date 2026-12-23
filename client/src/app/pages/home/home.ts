@@ -4,10 +4,11 @@ import { Router, RouterLink }                 from '@angular/router';
 import { TranslatePipe }                      from '@ngx-translate/core';
 import { Auth }                               from '@/app/services/auth';
 import { RoomApi, RoomSummary }               from '@/app/services/room-api';
+import { InView }                             from '@/app/directives/in-view';
 
 @Component({
   selector: 'app-home',
-  imports: [TranslatePipe, RouterLink, ReactiveFormsModule],
+  imports: [InView, TranslatePipe, RouterLink, ReactiveFormsModule],
   templateUrl: './home.html',
 })
 export class Home implements OnInit {

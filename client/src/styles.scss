@@ -1,7 +1,63 @@
+@use 'sass:color';
 $web-font-path: false;
 @import 'bootswatch/dist/spacelab/variables';
 @import 'bootstrap/scss/bootstrap';
 @import 'bootswatch/dist/spacelab/bootswatch';
+
+
+// Egyedi Bootstrap változók felülírása
+$primary: #3498db;
+$secondary: #2c3e50;
+$success: $teal-500;
+$danger: #e74c3c;
+$warning: #f39c12;
+$info: #1abc9c;
+
+*:focus {
+  outline: none;
+}
+// Egyedi stílusok
+body {
+  background-color: $primary;
+  font-family: 'Nunito', Tahoma, Geneva, Verdana, sans-serif;
+}
+.btn-success {
+  background-color: $success;
+  &:hover {
+    background-color: color.adjust($success, $lightness: -10%);
+  }
+}
+.btn-outline-success {
+  color: $success;
+  border-color: $success;
+  &:hover {
+    background-color: color.adjust($success, $lightness: -10%);
+    color: #fff;
+  }
+}
+
+.card {
+  background-color: $secondary;
+  color: #fff !important;
+}
+.card-grid .card {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid $primary;
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.card-grid .card-hover {
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.card-grid .card-hover:hover,
+.card-grid .card-hover:focus-within {
+  background-color: rgba($secondary, 0.6);
+  transform: translateY(-4px);
+  box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .3);
+}
 
 .card-grid {
   display: grid;
@@ -59,6 +115,19 @@ $web-font-path: false;
   cursor: move;
 }
 
+.home-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/home-bg.jpg') 15% center / cover no-repeat;
+}
+
+@media (min-width: 768px) {
+  .home-bg {
+    background-position: 65% center;
+  }
+}
+
 @media (max-width: 767.98px) {
   .chat-panel {
     left: 0;
@@ -94,5 +163,19 @@ $web-font-path: false;
   }
   .card-grid-3 > :nth-child(3) {
     grid-column: auto;
+  }
+}
+
+@media (hover: none) {
+  .card-grid .in-view {
+    background-color: rgba($secondary, 0.6);
+    transform: translateY(-4px);
+    box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .3);
+  }
+}
+
+@media (hover: none) and (max-width: 767.98px) {
+  .card-grid {
+    margin-bottom: 35vh;
   }
 }
