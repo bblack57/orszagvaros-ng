@@ -150,20 +150,21 @@ body {
 }
 
 .room-waiting {
-  margin-top: clamp(14rem, 19vw, 24rem);
+  margin-top: clamp(13rem, 20.5vw - 5rem, 30rem);
 }
 
 .room-page .card {
-  background-color: rgba($secondary, 0.65);
+  background-color: rgba($secondary, 0.5);
   border: 1px solid $primary;
   border-radius: 16px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .letter-tile {
   display: inline-block;
-  width: 4rem;
+  min-width: 4rem;
+  padding: 0 .5rem;
   border-radius: 12px;
   background-color: $warning;
   color: $secondary;
@@ -171,6 +172,32 @@ body {
   font-weight: 800;
   line-height: 4rem;
   text-align: center;
+}
+
+.letter-tile-lg {
+  min-width: 11rem;
+  padding: 0 1rem;
+  border-radius: 20px;
+  font-size: 5rem;
+  line-height: 9rem;
+}
+
+// Pörgetés ablaka
+.spin-modal {
+  .modal-dialog {
+    max-width: 20rem;
+    margin-inline: auto;
+    padding-bottom: 15vh;
+  }
+
+  .modal-content {
+    background-color: rgba($secondary, 0.65);
+    border: 1px solid $primary;
+    border-radius: 16px;
+    color: #fff;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
 }
 
 @media (min-width: 768px) {

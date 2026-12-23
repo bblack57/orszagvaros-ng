@@ -65,7 +65,7 @@ export class Room implements OnInit, OnDestroy {
       if (spinning && template && !this.spinModalRef) {
         this.spinModalRef = this.modal.open(template, {
           centered: true,
-          fullscreen: 'sm',
+          windowClass: 'spin-modal',
           backdrop: 'static',
           keyboard: false,
         });

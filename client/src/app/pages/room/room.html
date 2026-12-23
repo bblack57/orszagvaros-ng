@@ -78,7 +78,7 @@
           </div>
         }
 
-        @if (confirmingAbort()) {
+        @if (confirmingAbort() && round()?.status === 'playing') {
           <div class="alert alert-warning mt-3 mb-0" role="alert">
             <p class="mb-3">{{ 'round.abortConfirm' | translate }}</p>
             <div class="d-flex justify-content-between">
@@ -143,11 +143,14 @@
 
   <!-- Pörgetés ablaka -->
   <ng-template #spinModal>
-    <div class="modal-header">
-      <h2 class="modal-title h5">{{ 'round.spinningBy' | translate: { name: spinnerName() } }}</h2>
-    </div>
-    <div class="modal-body">
+    <div class="modal-body text-center">
+      <h2 class="h5 mb-3 text-white" tabindex="-1" ngbAutofocus>{{ 'round.spinningBy' | translate: { name: spinnerName() } }}</h2>
+
       <app-letter-card [status]="round()?.status ?? null" [letter]="round()?.letter ?? null" />
+
+      @if (round()?.spinnerId === myId()) {
+        <button type="button" class="btn btn-danger btn-lg w-100 mt-4" (click)="stop()">{{ 'round.stop' | translate }}</button>
+      }
 
       @if (confirmingAbort()) {
         <div class="alert alert-warning mt-3 mb-0" role="alert">
@@ -157,24 +160,12 @@
             <button type="button" class="btn btn-outline-danger btn-sm" (click)="abort()">{{ 'round.abortYes' | translate }}</button>
           </div>
         </div>
+      } @else if (isHost()) {
+        <button type="button" class="btn btn-outline-light btn-sm w-100 mt-3" (click)="confirmingAbort.set(true)">
+          <i class="bi bi-x-circle" aria-hidden="true"></i> {{ 'round.abort' | translate }}
+        </button>
       }
     </div>
-    @if (round()?.spinnerId === myId() || isHost()) {
-      <div class="modal-footer">
-        <div class="row g-2 w-100 m-0">
-          @if (round()?.spinnerId === myId()) {
-            <div class="col">
-              <button type="button" class="btn btn-danger w-100" (click)="stop()">{{ 'round.stop' | translate }}</button>
-            </div>
-          }
-          @if (isHost()) {
-            <div class="col">
-              <button type="button" class="btn btn-outline-warning w-100" (click)="confirmingAbort.set(true)">{{ 'round.abort' | translate }}</button>
-            </div>
-          }
-        </div>
-      </div>
-    }
   </ng-template>
 
   <!-- Pontozás ablaka (host) -->

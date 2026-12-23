@@ -1,11 +1,10 @@
-import { TranslatePipe }  from '@ngx-translate/core';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { RoundStatus }    from '@/app/services/round-api';
 import { LetterApi }      from '@/app/services/letter-api';
 
 @Component({
   selector: 'app-letter-card',
-  imports: [TranslatePipe],
+  imports: [],
   templateUrl: './letter-card.html',
 })
 export class LetterCard {
