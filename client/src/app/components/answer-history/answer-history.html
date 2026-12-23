@@ -1,35 +1,39 @@
 <div class="card">
   <div class="card-header">{{ 'history.title' | translate }}</div>
-  <div class="card-body history-scroll overflow-auto">
-    <ul class="list-group small">
-      <li class="list-group-item text-muted sticky-top">
-        <div class="result-grid">
-          <div>{{ 'history.letter' | translate }}</div>
-          @for (c of categories(); track c) {
-            <div>{{ 'categories.' + c | translate }}</div>
-          }
-          <div>{{ 'round.total' | translate }}</div>
-        </div>
-      </li>
-      @for (h of items(); track h.roundId) {
-        <li class="list-group-item">
-          <div class="result-grid">
-            <div class="fw-bold">
-              <span class="text-muted fw-normal">{{ h.number }}.</span> {{ h.letter }}
-            </div>
-            @for (c of categories(); track c) {
-              <div class="rounded px-1" [class]="cellClass(h, c)">
-                <div>{{ h.answers[c] || '–' }}</div>
-                <div class="fw-bold">
-                  {{ h.scores[c] ?? 0 }}
-                  @if (aiRejected(h, c)) { <span class="fw-normal opacity-75">· AI</span> }
-                </div>
-              </div>
-            }
-            <div class="fw-bold">{{ h.total }}</div>
-          </div>
-        </li>
+
+  <!-- Fejléc: csak gépen, nem görög a listával -->
+  <div class="history-head px-3 pt-3 d-none d-xl-block">
+    <div class="score-row small opacity-75 pb-2">
+      <div></div>
+      @for (c of categories(); track c) {
+        <div class="px-2">{{ 'categories.' + c | translate }}</div>
       }
-    </ul>
+      <div class="score-total">{{ 'round.total' | translate }}</div>
+    </div>
+  </div>
+
+  <!-- Fordulónként egy blokk -->
+  <div class="card-body history-scroll pt-0">
+    @for (h of items(); track h.roundId) {
+      <div class="score-row small border-top border-secondary py-2">
+        <div class="score-name">
+          <span class="opacity-75">{{ h.number }}.</span>
+          <span class="opacity-75 d-xl-none"> {{ 'history.round' | translate }}</span>
+        </div>
+        @for (c of categories(); track c) {
+          <div class="score-cell rounded px-2 py-1 text-break" [class]="cellClass(h, c)">
+            <div class="opacity-75 d-xl-none">{{ 'categories.' + c | translate }}</div>
+            <div class="row g-0">
+              <div class="col col-xl-12">{{ h.answers[c] || '–' }}</div>
+              <div class="col-auto col-xl-12 fw-bold">
+                @if (aiRejected(h, c)) { <span class="fw-normal opacity-75">AI ·</span> }
+                {{ h.scores[c] ?? 0 }}
+              </div>
+            </div>
+          </div>
+        }
+        <div class="score-total fs-6 fw-bold">{{ h.total }}</div>
+      </div>
+    }
   </div>
 </div>

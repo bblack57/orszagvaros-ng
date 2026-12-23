@@ -12,8 +12,12 @@
   <div class="score-row small border-top border-secondary py-2">
     <div class="score-name fs-6 fw-bold" [class.text-info]="r.userId === myId()">{{ r.username }}</div>
     @for (c of categories(); track c) {
-      <div class="rounded px-2 py-1 text-break" [class]="cellClass(r, c)"
-           [attr.role]="editable() ? 'button' : null" (click)="toggle(r, c)">
+      <div 
+        class="score-cell rounded px-2 py-1 text-break" 
+        [class]="cellClass(r, c)"
+        [attr.role]="editable() ? 'button' : null" 
+        (click)="toggle(r, c)"
+      >
         <div class="opacity-75 d-xl-none">{{ 'categories.' + c | translate }}</div>
         <div>{{ r.answers[c] || '–' }}</div>
         <div class="fw-bold">

@@ -90,15 +90,16 @@ body {
   padding: 5px 7px;
 }
 
-.result-grid {
-  display: grid;
-  grid-template-columns: 8rem repeat(7, 1fr) 5rem;
-  gap: 0.1rem;
-  min-width: 48rem;
+// A fejléc a görgethető rész fölött áll; a scrollbar-gutter miatt az oszlopok egy vonalban maradnak
+.history-head,
+.history-scroll {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 .history-scroll {
-  max-height: 200px;
+  max-height: 60vh;
+  overflow-y: auto;
 }
 
 .chat-launcher,
@@ -203,7 +204,7 @@ body {
   padding-bottom: 15vh;
 }
 
-// Pontozás: telefonon 2, tableten 4 oszlop, gépen egy sor
+// Válaszok rácsa (pontozás, korábbi válaszok)
 .score-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -220,12 +221,23 @@ body {
   text-align: right;
 }
 
-@media (min-width: 576px) {
+.score-cell:nth-child(8) {
+  grid-column: span 2;
+}
+
+@media (min-width: 576px) and (max-width: 1199.98px) {
   .score-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .score-name {
+  .score-name,
+  .score-total {
+    grid-column: span 6;
+  }
+  .score-cell:nth-child(n) {
     grid-column: span 3;
+  }
+  .score-cell:nth-child(n + 6) {
+    grid-column: span 4;
   }
 }
 
@@ -234,12 +246,21 @@ body {
     grid-template-columns: 8rem repeat(7, minmax(0, 1fr)) 5rem;
     align-items: center;
   }
-  .score-name {
+  .score-name,
+  .score-cell:nth-child(8) {
     grid-column: auto;
   }
   .score-name,
   .score-total {
     order: 0;
+  }
+  // 5 forduló, a 6. teteje jelzi, hogy lehet görgetni
+  .history-scroll {
+    max-height: 22.5rem;
+  }
+  .history-head .score-row,
+  .history-scroll .score-row {
+    grid-template-columns: 2rem repeat(7, minmax(0, 1fr)) 5rem;
   }
 }
 
