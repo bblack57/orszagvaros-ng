@@ -107,6 +107,17 @@ Summary after each full cycle, video chat, language switcher with English gamepl
 
 ## How it was built
 
-This is a rebuild of my earlier React + Express game, which I used to learn Angular and NestJS in practice. I worked with AI assistance (Claude), one lesson at a time. The decisions, mistakes and fixes can be followed in the [lessons](docs/lessons/) and the commit history.
+This is a rebuild of my earlier React + Express game, which I used to learn Angular and NestJS in practice.
+
+### AI assistance
+
+The whole project was built with AI assistance (Claude), one lesson at a time:
+
+- we talked through the approach before each new feature, and the product and behaviour decisions were mine;
+- the AI explained concepts, suggested code and steps, then reviewed my work;
+- I added the code step by step and tested it, and we fixed the mistakes together;
+- the visuals were also made with AI tools.
+
+The decisions, mistakes and fixes can be followed in the [lessons](docs/lessons/) and the commit history.
 
 **Béla Fekete** · [github.com/bblack57](https://github.com/bblack57)

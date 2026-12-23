@@ -215,9 +215,10 @@ export class RoundsService {
       }
     }
 
-    if (round.status === RoundStatus.Finished && !finished)
+    if (round.status === RoundStatus.Finished && !finished) {
       await this.scoreRound(round);
       this.startAiCheck(round);
+    }
 
     return { round, submittedIds, finished };
   }

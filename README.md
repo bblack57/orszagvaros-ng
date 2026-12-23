@@ -107,6 +107,17 @@ Kör-összesítő, videós csevegés, nyelvválasztó és angol játéknyelv, Go
 
 ## Hogyan készült?
 
-Egy korábbi, React + Express alapú játékom újragondolása, amellyel az Angulart és a NestJS-t tanultam meg a gyakorlatban. AI-támogatással (Claude) dolgoztam, leckékre bontva: a döntések, a hibák és a javításuk végigkövethető a [leckékben](docs/lessons/) és a commitokban.
+Egy korábbi, React + Express alapú játékom újragondolása, amellyel az Angulart és a NestJS-t tanultam meg a gyakorlatban.
+
+### AI-támogatással
+
+A projekt végig AI-támogatással (Claude) készült, leckékre bontva:
+
+- minden új funkció előtt közösen átbeszéltük a megoldást, a termékkel és a működéssel kapcsolatos döntéseket én hoztam meg;
+- az AI magyarázott, kódot és lépéseket javasolt, majd átnézte a munkámat;
+- a kódot lépésenként építettem be, kipróbáltam, és ami hibás volt, azt együtt javítottuk;
+- a képi elemek is AI-eszközökkel készültek.
+
+A döntések, a hibák és a javításuk végigkövethetők a [leckékben](docs/lessons/) és a commitokban.
 
 **Fekete Béla** · [github.com/bblack57](https://github.com/bblack57)

@@ -103,12 +103,13 @@ Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnev
   - **3 kártya:** telefonon 1 oszlop, nagy képernyőn 3; 2 oszlopnál a 3. kártya alul, középen.
   - **4 kártya:** 1 → 2 → 4 oszlop; 3 oszlop kimarad, így közepes méreten 2-2.
 
-## Sorrend a következő hetekre (Béla döntése, 2026-12-18)
-0. **Két apróság (Béla, 12-19) – kész a kódban (46 ✓, 2026-12-23), éles próba hátra; iPhone- és Android-ikonok később:** logó (favicon is) az apphoz; megosztási előnézet (Facebook, Messenger): `index.html` `<title>` „Ország - Város (online játék)” a „Client” helyett + Open Graph címkék (`og:title`, `og:description`, `og:image` 1200×630 – montázs a kategóriákkal). A buborék színét a Messenger csevegési témája adja, azt nem befolyásolhatjuk; a kép és a cím igen.
-1. **Obsidian-memória** – a munkák egy helyen; a többi projekt is ismerje, amit itt használtunk (ne kelljen újra kitalálni).
-2. Hétvégén éles próba (Béla) → a talált hibák javítása.
-3. **Design** – a főoldal kész (46 ✓: háttérkép, üveghatású kártyák, ikonok), a többi oldal hátra – a régi játék alapján (színek, Bootstrap Icons az emojik helyett, szoba oldal, Szobáim).
-4. **Kör-összesítő** (ha nem nagy munka).
-5. **Videós csevegés** – ha ingyenes megoldás van; ha fizetős, ráér (előbb utánanézni: Jitsi feltételei).
-6. Nyelvválasztó + angol – ráér, előbb itthon ismerjék meg a játékot.
+## Sorrend a következő hetekre (Béla döntése, 2026-12-23)
+0. **Kész (46 ✓, 2026-12-23):** logó, megosztási előnézet, kezdőképernyő-ikonok, a főoldal és a Szabályok oldal új kinézete, README (magyar, angol), éles próba.
+1. **Lobby (szoba oldal) új kinézete** – a látványterv elfogadva, ez jön.
+2. **Obsidian-memória** – a munkák egy helyen; a többi projekt is ismerje, amit itt használtunk (ne kelljen újra kitalálni).
+3. **Kör-összesítő.**
+4. **Videós csevegés** – ha ingyenes megoldás van; ha fizetős, ráér (előbb utánanézni: Jitsi feltételei).
+5. **Nyelvválasztó + angol.**
+6. **Tesztek** – elsőként a pontozás (`ScoringService`).
+- Belépés oldal: a szürke szöveg a kéken alig olvasható – a lobby után.
 - A `shared/` csomag elmarad (Béla); a duplikált típusok fölött marad a `// egyezzen:` megjegyzés.

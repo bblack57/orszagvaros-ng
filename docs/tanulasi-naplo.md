@@ -816,3 +816,7 @@ Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API
 10. Nyitott: gépen a kártyák eltakarják az arcok egy részét.
 11. iPad Air 13" fekvő módban remegtek a kártyák (Béla találta) – az én hibám: a `translateY(-4px)` levitte a kártyát a figyelt középvonalról → `scale(1.02)`.
 12. Kezdőképernyő-ikonok és `manifest.webmanifest`.
+13. Szabályok oldal a régi játék mintájára (üveghatású tartalomjegyzék, „Az oldal tetejére”), új `.card-glass` stílus.
+14. README magyarul és angolul, külön résszel az AI-támogatásról.
+15. Hiba a `RoundsService.submit()`-ban: hiányzott az `if` kapcsos zárójele, ezért a `startAiCheck` minden beküldésnél lefutott → Béla javította.
+16. A lobby látványterve elfogadva (Béla: a játékosok maradjanak vízszintes `list-group`-ban, színes kerettel; a Pörgetés gomb csak annak látszódjon, aki épp pörgethet). Megvalósítás: a következő lecke.
