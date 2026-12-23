@@ -814,3 +814,5 @@ Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API
 8. Kártyák a régi minta szerint (ikon, cím, szöveg, tartalom), Bootstrap Icons.
 9. A `darken()` figyelmeztetés javítása (`color.adjust`).
 10. Nyitott: gépen a kártyák eltakarják az arcok egy részét.
+11. iPad Air 13" fekvő módban remegtek a kártyák (Béla találta) – az én hibám: a `translateY(-4px)` levitte a kártyát a figyelt középvonalról → `scale(1.02)`.
+12. Kezdőképernyő-ikonok és `manifest.webmanifest`.

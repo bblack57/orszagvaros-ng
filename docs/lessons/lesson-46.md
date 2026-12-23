@@ -24,8 +24,15 @@ A Facebook és a Messenger ezekből rakja össze az előnézetet:
 - **Miért teljes cím az `og:image`?** A Facebook szervere kéri le a képet, a relatív cím neki nem elég.
 - **Következmény:** minden link (a szobameghívó is) ugyanazt az előnézetet kapja.
 
-## Később
-iPhone- és Android-ikonok (`apple-touch-icon`, web manifest), ha mobilalkalmazás is lesz.
+## Kezdőképernyő-ikonok
+| Fájl (`client/public/`) | Mire való |
+|---|---|
+| `apple-touch-icon.png` (180) | iPhone, iPad – a sarkokat az iOS kerekíti |
+| `icon-192.png`, `icon-512.png` | Android, Chrome |
+| `icon-maskable-512.png` | Android – a rendszer saját formára vágja, ezért nagyobb a margó |
+| `manifest.webmanifest` | név, színek, ikonok; `display: standalone` = böngészősáv nélkül nyílik |
+
+`docs/app-icon-1024.png`: tartalék egy későbbi mobilalkalmazáshoz.
 
 ## A főoldal új kinézete
 - **Háttérkép:** `.home-bg` (`position: fixed`, `z-index: -1`, `cover`), csak a `home.html`-ben. A `background-position` telefonon 15%, gépen 65%.
