@@ -1,18 +1,26 @@
-<div class="row justify-content-center">
-  <div class="col-12 col-sm-10 col-md-6 col-lg-5">
-    <h1 class="mb-2">{{ 'username.title' | translate }}</h1>
-    <form [formGroup]="form" (ngSubmit)="save()">
-      @if (errorCode(); as code) {
-        <div class="alert alert-danger mt-3 mb-0 py-2 small">{{ 'errors.' + code | translate }}</div>
-      }
-      <p class="text-body-secondary">{{ 'username.intro' | translate }}</p>
-      <label for="username" class="form-label">{{ 'username.label' | translate }}</label>
-      <input id="username" type="text" class="form-control form-control-sm mb-3"
-              formControlName="username" autocomplete="username"
-              [class.is-invalid]="form.controls.username.invalid && form.controls.username.touched" />
-      <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading()">
-        {{ 'username.save' | translate }}
-      </button>
-    </form>
+<div class="home-bg"></div>
+
+<div class="row justify-content-center justify-content-lg-start">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+    <div class="card auth-card">
+      <div class="card-body p-4">
+        <div class="fs-1 lh-1 mb-3"><i class="bi bi-person-fill" aria-hidden="true"></i></div>
+        <h1 class="h4">{{ 'username.title' | translate }}</h1>
+
+        <form [formGroup]="form" (ngSubmit)="save()">
+          @if (errorCode(); as code) {
+            <div class="alert alert-danger py-2 small">{{ 'errors.' + code | translate }}</div>
+          }
+          <p>{{ 'username.intro' | translate }}</p>
+          <label for="username" class="form-label">{{ 'username.label' | translate }}</label>
+          <input id="username" type="text" class="form-control mb-3"
+                 formControlName="username" autocomplete="username"
+                 [class.is-invalid]="form.controls.username.invalid && form.controls.username.touched" />
+          <button type="submit" class="btn btn-success w-100" [disabled]="loading()">
+            {{ 'username.save' | translate }}
+          </button>
+        </form>
+      </div>
+    </div>
   </div>
 </div>

@@ -1,6 +1,17 @@
-@if (errorCode(); as code) {
-  <div class="alert alert-danger">{{ 'errors.' + code | translate }}</div>
-  <a class="btn btn-outline-primary btn-sm" routerLink="/">{{ 'join.backHome' | translate }}</a>
-} @else {
-  <p class="text-body-secondary">{{ 'join.joining' | translate }}</p>
-}
+<div class="home-bg"></div>
+
+<div class="row justify-content-center justify-content-lg-start">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+    <div class="card auth-card">
+      <div class="card-body p-4">
+        <div class="fs-1 lh-1 mb-3"><i class="bi bi-door-open-fill" aria-hidden="true"></i></div>
+        @if (errorCode(); as code) {
+          <p class="fs-5">{{ 'errors.' + code | translate }}</p>
+          <a class="btn btn-success w-100" routerLink="/">{{ 'join.backHome' | translate }}</a>
+        } @else {
+          <p class="fs-5 mb-0">{{ 'join.joining' | translate }}</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

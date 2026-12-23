@@ -1,36 +1,42 @@
-<div class="row justify-content-center">
-  <div class="col-12 col-sm-10 col-md-6 col-lg-5">
-    <h1 class="mb-2">{{ 'auth.title' | translate }}</h1>
+<div class="home-bg"></div>
 
-    <form [formGroup]="form" (ngSubmit)="step() === 'email' ? requestCode() : verify()">
-      @if (errorCode(); as code) {
-        <div class="alert alert-danger mt-3 mb-0 py-2 small">{{ 'errors.' + code | translate }}</div>
-      }
-      @if (step() === 'email') {
-        <p class="text-body-secondary">{{ 'auth.intro' | translate }}</p>
-        <label for="email" class="form-label">{{ 'auth.email' | translate }}</label>
-        <input id="email" type="email" class="form-control form-control-sm mb-3"
-               formControlName="email" autocomplete="email"
-               [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched" />
-        <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading()">
-          {{ 'auth.requestCode' | translate }}
-        </button>
-      } @else {
-        <p class="text-body-secondary">{{ 'auth.codeSent' | translate: { email: form.controls.email.value } }}</p>
-        <label for="code" class="form-label">{{ 'auth.code' | translate }}</label>
-        <input id="code" type="text" inputmode="numeric" maxlength="6"
-               class="form-control form-control-sm mb-3"
-               formControlName="code" autocomplete="one-time-code"
-               [class.is-invalid]="form.controls.code.invalid && form.controls.code.touched" />
-        <div class="d-flex gap-2">
-          <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading()">
-            {{ 'auth.verify' | translate }}
-          </button>
-          <button type="button" class="btn btn-link btn-sm" (click)="changeEmail()">
-            {{ 'auth.changeEmail' | translate }}
-          </button>
-        </div>
-      }
-    </form>
+<div class="row justify-content-center justify-content-lg-start">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+    <div class="card auth-card">
+      <div class="card-body p-4">
+        <div class="fs-1 lh-1 mb-3"><i class="bi bi-envelope-fill" aria-hidden="true"></i></div>
+        <h1 class="h4">{{ 'auth.title' | translate }}</h1>
+
+        <form [formGroup]="form" (ngSubmit)="step() === 'email' ? requestCode() : verify()">
+          @if (errorCode(); as code) {
+            <div class="alert alert-danger py-2 small">{{ 'errors.' + code | translate }}</div>
+          }
+
+          @if (step() === 'email') {
+            <p>{{ 'auth.intro' | translate }}</p>
+            <label for="email" class="form-label">{{ 'auth.email' | translate }}</label>
+            <input id="email" type="email" class="form-control mb-3"
+                   formControlName="email" autocomplete="email"
+                   [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched" />
+            <button type="submit" class="btn btn-success w-100" [disabled]="loading()">
+              {{ 'auth.requestCode' | translate }}
+            </button>
+          } @else {
+            <p>{{ 'auth.codeSent' | translate: { email: form.controls.email.value } }}</p>
+            <label for="code" class="form-label">{{ 'auth.code' | translate }}</label>
+            <input id="code" type="text" inputmode="numeric" maxlength="6"
+                   class="form-control form-control-lg text-center code-input mb-3"
+                   formControlName="code" autocomplete="one-time-code"
+                   [class.is-invalid]="form.controls.code.invalid && form.controls.code.touched" />
+            <button type="submit" class="btn btn-success w-100" [disabled]="loading()">
+              {{ 'auth.verify' | translate }}
+            </button>
+            <button type="button" class="btn btn-link link-light btn-sm w-100 mt-2" (click)="changeEmail()">
+              {{ 'auth.changeEmail' | translate }}
+            </button>
+          }
+        </form>
+      </div>
+    </div>
   </div>
 </div>
