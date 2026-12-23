@@ -1,28 +1,44 @@
-<div class="row align-items-center my-4">
+<div id="top" class="row align-items-center mb-3">
   <div class="col">
-    <h1 class="mb-0">{{ 'rules.title' | translate }}</h1>
+    <h1 class="mb-0 text-white">{{ 'rules.title' | translate }}</h1>
   </div>
   <div class="col-auto">
-    <a class="btn btn-outline-info btn-sm rounded-pill px-3" routerLink="/">{{ 'rules.back' | translate }}</a>
+    <a class="btn btn-warning btn-sm" routerLink="/">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'rules.back' | translate }}
+    </a>
   </div>
 </div>
 
-<div class="card mb-3">
-  <div class="card-header">{{ 'rules.toc' | translate }}</div>
+<!-- Tartalomjegyzék -->
+<nav class="card card-glass mb-3" [attr.aria-label]="'rules.toc' | translate">
   <div class="card-body">
     @for (s of sections; track s) {
-      <div>
-        <a class="text-decoration-none" routerLink="." [fragment]="s">{{ 'rules.sections.' + s + '.title' | translate }}</a>
+      <div class="py-1">
+        <a class="link-light text-decoration-none" routerLink="." [fragment]="s">{{ 'rules.sections.' + s + '.title' | translate }}</a>
       </div>
     }
   </div>
-</div>
+</nav>
 
+<!-- Részletes szabályok -->
 <div class="card mb-3">
   <div class="card-body">
     @for (s of sections; track s) {
-      <h4 class="mt-3" [id]="s">{{ 'rules.sections.' + s + '.title' | translate }}</h4>
-      <div [innerHTML]="'rules.sections.' + s + '.body' | translate"></div>
+      <h2 class="h4 mt-3" [id]="s">{{ 'rules.sections.' + s + '.title' | translate }}</h2>
+      <div class="mb-4" [innerHTML]="'rules.sections.' + s + '.body' | translate"></div>
     }
+
+    <div class="row align-items-center">
+      <div class="col">
+        <a class="btn btn-warning btn-sm" routerLink="/">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'rules.back' | translate }}
+        </a>
+      </div>
+      <div class="col-auto">
+        <a class="link-light text-decoration-none" routerLink="." fragment="top">
+          {{ 'rules.top' | translate }} <i class="bi bi-arrow-up" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
   </div>
 </div>
