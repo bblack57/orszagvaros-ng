@@ -3,6 +3,7 @@ import { TranslatePipe }      from '@ngx-translate/core';
 import { HttpErrorResponse }  from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Auth }               from '@/app/services/auth';
+import { Invite }             from '@/app/services/invite';
 import { RoomApi }            from '@/app/services/room-api';
 
 @Component({
@@ -14,6 +15,7 @@ import { RoomApi }            from '@/app/services/room-api';
 export class Join implements OnInit {
   private readonly auth     = inject(Auth);
   private readonly router   = inject(Router);
+  private readonly invite   = inject(Invite);
   private readonly roomApi  = inject(RoomApi);
 
   readonly code = input.required<string>();
@@ -22,6 +24,7 @@ export class Join implements OnInit {
 
   ngOnInit() {
     if (!this.auth.isLoggedIn()) {
+      this.invite.save(this.code());
       this.router.navigateByUrl('/login');
       return;
     }

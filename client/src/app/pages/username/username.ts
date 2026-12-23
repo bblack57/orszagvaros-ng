@@ -5,6 +5,7 @@ import { TranslatePipe }              from '@ngx-translate/core';
 import { HttpErrorResponse }          from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Auth }                       from '@/app/services/auth';
+import { Invite }                     from '@/app/services/invite';
 
 
 @Component({
@@ -16,6 +17,7 @@ import { Auth }                       from '@/app/services/auth';
 export class Username {
   private readonly auth   = inject(Auth);
   private readonly router = inject(Router);
+  private readonly invite = inject(Invite);
   private readonly fb     = inject(FormBuilder);
 
   protected readonly loading    = signal(false);
@@ -33,7 +35,7 @@ export class Username {
     }
     this.start();
     this.auth.updateUsername(username.value).subscribe({
-      next: (user) => this.router.navigateByUrl(user.username ? '/' : '/username'),
+      next: (user) => this.router.navigateByUrl(user.username ? this.invite.nextUrl() : '/username'),
       error: (err: HttpErrorResponse) => this.fail(err),
     });
   }

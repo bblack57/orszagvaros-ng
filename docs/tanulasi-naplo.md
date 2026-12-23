@@ -835,3 +835,11 @@ Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API
 5. Felső kártya feljebb, áttetszőbben – annyira, hogy az arcok még látszódjanak.
 6. Pontozás ablaka: új elrendezés, telefonon is oldalra görgetés nélkül.
 7. Béla kérdése: mi köze a `spin-modal`-nak a pontozáshoz? → semmi; a közös üveghatás került külön osztályba (`glass-modal`).
+
+---
+
+## Lecke 48 – Belépés, rögzített sávok, elveszett meghívó (2026-12-23)
+
+1. „Korábbi válaszaim” telefonra és tabletre (Béla párosítása: ország-város, fiú-lány, állat-növény, tárgy). Az én hibám: a fejléc elgörgött a listával → kikerült a görgethető részből. Gépen 5 forduló látszik (Béla kérése).
+2. Belépés, felhasználónév, meghívó, „nem található” oldal új kinézete; rögzített fejléc és lábléc minden oldalon (Béla kérésére ezeket én csináltam).
+3. Elveszett meghívó: a hibát a Belépés átnézésekor találtuk. `Invite` szolgáltatás (Béla) – próba: új játékos, kijelentkezett játékos, közben újratöltött oldal, meghívó nélküli belépés ✓

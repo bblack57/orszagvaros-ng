@@ -111,6 +111,5 @@ Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnev
 4. **Videós csevegés** – ha ingyenes megoldás van; ha fizetős, ráér (előbb utánanézni: Jitsi feltételei).
 5. **Nyelvválasztó + angol.**
 6. **Tesztek** – elsőként a pontozás (`ScoringService`).
-- Belépés oldal: a szürke szöveg a kéken alig olvasható – a lobby után.
-- „Korábbi válaszaim”: telefonon oldalra kilóg – megkaphatja a pontozás elrendezését (`.score-row`).
+- Belépés oldalak, „Korábbi válaszaim”, rögzített fejléc és lábléc, a meghívó megőrzése belépéskor – kész (48 ✓).
 - A `shared/` csomag elmarad (Béla); a duplikált típusok fölött marad a `// egyezzen:` megjegyzés.

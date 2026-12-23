@@ -4,6 +4,7 @@ import { HttpErrorResponse }  from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Auth }               from '@/app/services/auth';
+import { Invite }             from '@/app/services/invite';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ import { Auth }               from '@/app/services/auth';
 export class Login {
   private readonly auth   = inject(Auth);
   private readonly router = inject(Router);
+  private readonly invite = inject(Invite);
   private readonly fb     = inject(FormBuilder);
 
   protected readonly loading    = signal(false);
@@ -49,7 +51,7 @@ export class Login {
     }
     this.start();
     this.auth.verifyOtp(email.value, code.value).subscribe({
-      next: (user) => this.router.navigateByUrl(user.username ? '/' : '/username'),
+      next: (user) => this.router.navigateByUrl(user.username ? this.invite.nextUrl() : '/username'),
       error: (err: HttpErrorResponse) => this.fail(err),
     });
   }
