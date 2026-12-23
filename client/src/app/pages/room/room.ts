@@ -65,7 +65,7 @@ export class Room implements OnInit, OnDestroy {
       if (spinning && template && !this.spinModalRef) {
         this.spinModalRef = this.modal.open(template, {
           centered: true,
-          windowClass: 'spin-modal',
+          windowClass: 'glass-modal spin-modal',
           backdrop: 'static',
           keyboard: false,
         });
@@ -82,6 +82,7 @@ export class Room implements OnInit, OnDestroy {
       if (open && template && !this.scoreModalRef) {
         this.scoreModalRef = this.modal.open(template, {
           size: 'xl',
+          windowClass: 'glass-modal',
           scrollable: true,
           backdrop: 'static',
           keyboard: false,

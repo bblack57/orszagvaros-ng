@@ -820,3 +820,18 @@ Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API
 14. README magyarul és angolul, külön résszel az AI-támogatásról.
 15. Hiba a `RoundsService.submit()`-ban: hiányzott az `if` kapcsos zárójele, ezért a `startAiCheck` minden beküldésnél lefutott → Béla javította.
 16. A lobby látványterve elfogadva (Béla: a játékosok maradjanak vízszintes `list-group`-ban, színes kerettel; a Pörgetés gomb csak annak látszódjon, aki épp pörgethet). Megvalósítás: a következő lecke.
+
+---
+
+## Lecke 47 – A szoba új kinézete (2026-12-23)
+
+**Döntések:** minden lépés előtt látványterv (Béla kérése), csak elfogadás után kód. Háttér: négy játékos négy helyen és napszakban (Béla ötlete három emberrel, négy lett belőle). A játékosok maradnak vízszintes `list-group`-ban, színes kerettel (Béla). A Pörgetés gomb csak annak látszik, aki épp pörgethet (Béla).
+
+**Amit csináltunk:**
+1. Gombok összevetése a régivel (Béla kérte): a tervemből a „Szoba törlése” forduló közben hiányzott, a linket pedig mindenki látta – javítva.
+2. `styles.scss`, `room.ts` (`nextSpinnerName`, `scoringOpen`, `canSpin`), `room.html`, `answer-sheet.html`, `chat.html`.
+3. „Nem látszanak a korábbi válaszok” → két különböző szoba volt (helyi és éles adatbázis), nem hiba.
+4. Pörgetés ablaka: telefonon a `fullscreen: 'sm'` miatt töltötte ki a képernyőt → kis, üveghatású ablak.
+5. Felső kártya feljebb, áttetszőbben – annyira, hogy az arcok még látszódjanak.
+6. Pontozás ablaka: új elrendezés, telefonon is oldalra görgetés nélkül.
+7. Béla kérdése: mi köze a `spin-modal`-nak a pontozáshoz? → semmi; a közös üveghatás került külön osztályba (`glass-modal`).

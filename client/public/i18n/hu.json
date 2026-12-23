@@ -92,7 +92,8 @@
     "player": "Játékos",
     "ready": "Kész vagyok",
     "closeScoring": "Pontozás lezárása",
-    "scoringTitle": "Pontozás – „{{letter}}” betű"
+    "scoringTitle": "Pontozás",
+    "scoringHint": "Koppints egy válaszra, ha felül akarod bírálni!"
   },
   "history": {
     "title": "Korábbi válaszaim",

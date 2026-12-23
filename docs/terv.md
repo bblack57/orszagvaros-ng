@@ -105,11 +105,12 @@ Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnev
 
 ## Sorrend a következő hetekre (Béla döntése, 2026-12-23)
 0. **Kész (46 ✓, 2026-12-23):** logó, megosztási előnézet, kezdőképernyő-ikonok, a főoldal és a Szabályok oldal új kinézete, README (magyar, angol), éles próba.
-1. **Lobby (szoba oldal) új kinézete** – a látványterv elfogadva, ez jön.
+1. **Lobby (szoba oldal) új kinézete** – kész (47 ✓), a pörgetés és a pontozás ablakával együtt.
 2. **Obsidian-memória** – a munkák egy helyen; a többi projekt is ismerje, amit itt használtunk (ne kelljen újra kitalálni).
 3. **Kör-összesítő.**
 4. **Videós csevegés** – ha ingyenes megoldás van; ha fizetős, ráér (előbb utánanézni: Jitsi feltételei).
 5. **Nyelvválasztó + angol.**
 6. **Tesztek** – elsőként a pontozás (`ScoringService`).
 - Belépés oldal: a szürke szöveg a kéken alig olvasható – a lobby után.
+- „Korábbi válaszaim”: telefonon oldalra kilóg – megkaphatja a pontozás elrendezését (`.score-row`).
 - A `shared/` csomag elmarad (Béla); a duplikált típusok fölött marad a `// egyezzen:` megjegyzés.

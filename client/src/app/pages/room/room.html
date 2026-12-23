@@ -171,7 +171,13 @@
   <!-- Pontozás ablaka (host) -->
   <ng-template #scoreModal>
     <div class="modal-header">
-      <h5 class="modal-title">{{ 'round.scoringTitle' | translate: { letter: round()?.letter } }}</h5>
+      <div class="row g-3 align-items-center">
+        <div class="col-auto"><span class="letter-tile">{{ round()?.letter }}</span></div>
+        <div class="col">
+          <h2 class="h5 mb-1 text-white" tabindex="-1" ngbAutofocus>{{ 'round.scoringTitle' | translate }}</h2>
+          <p class="small opacity-75 mb-0">{{ 'round.scoringHint' | translate }}</p>
+        </div>
+      </div>
     </div>
     <div class="modal-body">
       @if (actionError(); as code) {
@@ -181,8 +187,8 @@
                         [editable]="canScore()" (verdict)="setVerdict($event)" />
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-4" (click)="closeScoring()">
-        {{ 'round.closeScoring' | translate }}
+      <button type="button" class="btn btn-success px-4" (click)="closeScoring()">
+        <i class="bi bi-check-lg" aria-hidden="true"></i> {{ 'round.closeScoring' | translate }}
       </button>
     </div>
   </ng-template>
