@@ -843,3 +843,11 @@ Béla: a heti keret 87%-a elfogyott → a Railway-oldalt én állítottam be API
 1. „Korábbi válaszaim” telefonra és tabletre (Béla párosítása: ország-város, fiú-lány, állat-növény, tárgy). Az én hibám: a fejléc elgörgött a listával → kikerült a görgethető részből. Gépen 5 forduló látszik (Béla kérése).
 2. Belépés, felhasználónév, meghívó, „nem található” oldal új kinézete; rögzített fejléc és lábléc minden oldalon (Béla kérésére ezeket én csináltam).
 3. Elveszett meghívó: a hibát a Belépés átnézésekor találtuk. `Invite` szolgáltatás (Béla) – próba: új játékos, kijelentkezett játékos, közben újratöltött oldal, meghívó nélküli belépés ✓
+
+---
+
+## Tudástár és CV (2026-12-23 – 12-24)
+
+1. Új Obsidian-tudástár (`tudastar`), téma szerinti, összekötött jegyzetekkel. Béla döntése: a régi `ClaudeMemory` lezárva, az új Jupiter memóriája lesz. A folytatás a Jupiter-csatornán, átadó jegyzettel.
+2. Béla észrevett egy ismeretlen regisztrálót az éles adatbázisban → 1 szoba, 1 válasz, a kódot 22 mp alatt írta be. A regisztráció nyitott, nincs teendő.
+3. CV-szöveg az új játékhoz: a régi leírásból kikerült, ami már nem igaz (React, MySQL, WebRTC, videó, ranglista).

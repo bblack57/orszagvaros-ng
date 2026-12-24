@@ -106,10 +106,12 @@ Jitsi, AI elleni játék, host-átadás, „Legutóbbi szobáim”, szoba átnev
 ## Sorrend a következő hetekre (Béla döntése, 2026-12-23)
 0. **Kész (46 ✓, 2026-12-23):** logó, megosztási előnézet, kezdőképernyő-ikonok, a főoldal és a Szabályok oldal új kinézete, README (magyar, angol), éles próba.
 1. **Lobby (szoba oldal) új kinézete** – kész (47 ✓), a pörgetés és a pontozás ablakával együtt.
-2. **Obsidian-memória** – a munkák egy helyen; a többi projekt is ismerje, amit itt használtunk (ne kelljen újra kitalálni).
-3. **Kör-összesítő.**
+2. **Obsidian-memória** – elkészült: `/Users/bbela/Downloads/000_BBlack-Codes/tudastar`, belépési pont az `INDEX.md`. A többi része (GitHub, Jupiter hozzáférése) a Jupiter-csatornán folytatódik. Innen csak az a feladat maradt, hogy a máshol is használható megoldások lecke végén bekerüljenek.
+3. **Kör-összesítő.** ← **itt folytatjuk** (előbb terv és látványterv, utána kód)
 4. **Videós csevegés** – ha ingyenes megoldás van; ha fizetős, ráér (előbb utánanézni: Jitsi feltételei).
 5. **Nyelvválasztó + angol.**
 6. **Tesztek** – elsőként a pontozás (`ScoringService`).
 - Belépés oldalak, „Korábbi válaszaim”, rögzített fejléc és lábléc, a meghívó megőrzése belépéskor – kész (48 ✓).
 - A `shared/` csomag elmarad (Béla); a duplikált típusok fölött marad a `// egyezzen:` megjegyzés.
+- **Apróságok, bármikor:** a Resend API-kulcs korlátozása erre a domainre; a régi `orszagvaros.bblack57.hu` átirányítása, amikor a saját webszerver leáll; a Reply-To postafiókot egyelőre Béla nézi (Jupiter még nem olvas e-mailt).
+- **Megfigyelés:** 2026-12-20-án egy ismeretlen, eldobhatónak tűnő e-mail-címmel valaki kipróbálta a játékot. Nem betörés, marad. Ha több ilyen lesz: eldobható címek tiltása.
